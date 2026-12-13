@@ -1,0 +1,4 @@
+/* Minimal reset only — all visual styling goes through MUI sx (see CODE_STANDARDS.md). */
+html {
+  -webkit-text-size-adjust: 100%;
+}

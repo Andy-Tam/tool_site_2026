@@ -1,0 +1,52 @@
+export const locale = {
+  brand: "ANTRATA",
+  brandSuffix: "工具箱",
+  theme: {
+    dark: "Dark",
+    light: "Light",
+    darkModeTitle: "切換至暗色模式",
+    lightModeTitle: "切換至亮色模式",
+  },
+  nav: {
+    home: "首頁",
+    about: "關於",
+    backHome: "返回首頁",
+    backToTools: "← 返回工具列表",
+  },
+  home: {
+    eyebrow: "ANTRATA — FREE ONLINE TOOLS",
+    title: "免費工具，\n即開即用",
+    subtitle:
+      "合併、分割、壓縮 PDF，字數統計，單位換算——全部免註冊、免安裝，檔案只會喺你嘅瀏覽器處理，唔會上傳去任何伺服器。",
+    searchPlaceholder: "搜尋工具…（例如：合併、merge、字數）",
+    searchLabel: "搜尋工具",
+    allCategories: "全部工具",
+    noResults: "搵唔到符合條件嘅工具",
+    noResultsTip: "試下改一改關鍵字，或者清除分類篩選再睇。",
+    clearFilters: "清除篩選",
+  },
+  common: {
+    privacyNote: "檔案只會喺你嘅瀏覽器處理，唔會上傳。",
+    processing: "處理中…",
+    download: "下載結果",
+    copy: "複製",
+    copied: "已複製",
+    clear: "清除",
+    remove: "移除",
+    moveUp: "上移",
+    moveDown: "下移",
+    dropHint: "拖放檔案到呢度，或者撳一下揀檔案",
+    invalidFile: "檔案無法讀取，可能已損壞或者唔係支援嘅格式。",
+    encryptedFile: "呢個 PDF 有密碼保護，暫時無法處理，請先解除密碼再試。",
+  },
+  notFound: {
+    title: "搵唔到呢一頁",
+    body: "呢個網址可能已經搬咗，或者打錯咗。返首頁睇下有咩工具啦。",
+  },
+  footer: {
+    tagline: "免費線上工具 · 檔案唔上傳 · 免註冊",
+    privacy: "隱私權政策 (Privacy Policy)",
+    about: "關於 (About)",
+    contact: "聯絡 (Contact)",
+  },
+};
