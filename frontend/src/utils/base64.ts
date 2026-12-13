@@ -1,7 +1,10 @@
+import { LocalizedError } from "../i18n/errors";
+
 const BASE64_RE = /^[A-Za-z0-9+/]*={0,2}$/;
 const BASE64_URL_RE = /^[A-Za-z0-9_-]*={0,2}$/;
 
-export class Base64Error extends Error {}
+/** Carries an i18n message key; localize with localizeError() at the UI layer. */
+export class Base64Error extends LocalizedError {}
 
 /** Encode bytes to Base64 (standard or URL-safe), chunked for large inputs. */
 export function bytesToBase64(bytes: Uint8Array, urlSafe = false): string {
@@ -24,19 +27,19 @@ export function base64ToBytes(input: string): Uint8Array {
   const cleaned = input.replace(/\s/g, "");
   if (cleaned === "") return new Uint8Array(0);
   if (!BASE64_RE.test(cleaned) && !BASE64_URL_RE.test(cleaned)) {
-    throw new Base64Error("唔係有效嘅 Base64：含有不合法字元。");
+    throw new Base64Error("dev.base64.errorInvalidChars");
   }
   const standard = cleaned.replace(/-/g, "+").replace(/_/g, "/");
   const unpadded = standard.replace(/=+$/, "");
   if (unpadded.length % 4 === 1) {
-    throw new Base64Error("唔係有效嘅 Base64：長度唔正確。");
+    throw new Base64Error("dev.base64.errorInvalidLength");
   }
   const padded = unpadded + "=".repeat((4 - (unpadded.length % 4)) % 4);
   let binary: string;
   try {
     binary = atob(padded);
   } catch {
-    throw new Base64Error("唔係有效嘅 Base64，無法解碼。");
+    throw new Base64Error("dev.base64.errorDecode");
   }
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) {
@@ -56,7 +59,7 @@ export function base64ToText(input: string): string {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    throw new Base64Error("解碼成功，但內容唔係有效嘅 UTF-8 文字（可能係二進位檔案）。");
+    throw new Base64Error("dev.base64.errorNotUtf8");
   }
 }
 
@@ -72,7 +75,7 @@ export function extractBase64(input: string): ExtractedBase64 {
   const match = /^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(trimmed);
   if (match) {
     if (!match[2]) {
-      throw new Base64Error("呢個 data URI 唔係 Base64 編碼。");
+      throw new Base64Error("dev.base64.errorNotBase64DataUri");
     }
     return { base64: match[3], mimeType: match[1] || null };
   }

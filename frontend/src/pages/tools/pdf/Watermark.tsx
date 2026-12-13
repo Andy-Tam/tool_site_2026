@@ -6,24 +6,25 @@ import { loadPdfDocument } from "../../../utils/pdf";
 import FileDropzone from "../../../components/FileDropzone";
 import ToolPageShell from "../../../components/ToolPageShell";
 import { useToolTask } from "../../../hooks/useToolTask";
+import { useTranslation } from "../../../i18n/useTranslation";
+import { LocalizedError } from "../../../i18n/errors";
 
 export default function Watermark() {
   const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState("DRAFT");
   const [opacity, setOpacity] = useState(0.25);
   const [fontSize, setFontSize] = useState(60);
+  const { t } = useTranslation();
   const { busy, error, status, run } = useToolTask();
 
   const addWatermark = () =>
     run(async () => {
       const file = files[0];
-      if (!file) throw new Error("請先揀一個 PDF 檔案。");
+      if (!file) throw new LocalizedError("pdf.error.chooseOne");
       const label = text.trim();
-      if (label === "") throw new Error("請輸入浮水印文字。");
+      if (label === "") throw new LocalizedError("pdf.watermark.error.enterText");
       if (!/^[\x20-\x7e]+$/.test(label)) {
-        throw new Error(
-          "浮水印暫時只支援英文字母、數字同符號（內置字體限制），請改用英文，例如 DRAFT / CONFIDENTIAL。",
-        );
+        throw new LocalizedError("pdf.watermark.error.latinOnly");
       }
       const doc = await loadPdfDocument(file);
       const font = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -56,20 +57,22 @@ export default function Watermark() {
         files={files}
         onChange={setFiles}
         accept="application/pdf,.pdf"
-        hint="揀一個 PDF 檔案"
+        hint={t("pdf.chooseOne")}
         disabled={busy}
       />
       <TextField
-        label="浮水印文字（英文／數字）"
+        label={t("pdf.watermark.textLabel")}
         value={text}
         onChange={(e) => setText(e.target.value)}
         fullWidth
         sx={{ mt: 3, maxWidth: 420 }}
-        helperText="內置字體只支援英文字母、數字同符號；浮水印會斜向置於每頁中央"
+        helperText={t("pdf.watermark.helper")}
       />
       <Box sx={{ mt: 3, maxWidth: 420 }}>
         <Typography variant="body2" gutterBottom>
-          透明度：{Math.round(opacity * 100)}%
+          {t("pdf.watermark.opacityValue", {
+            percent: Math.round(opacity * 100),
+          })}
         </Typography>
         <Slider
           value={opacity}
@@ -77,10 +80,10 @@ export default function Watermark() {
           max={0.8}
           step={0.05}
           onChange={(_, v) => setOpacity(v as number)}
-          aria-label="透明度"
+          aria-label={t("pdf.watermark.opacity")}
         />
         <Typography variant="body2" gutterBottom sx={{ mt: 2 }}>
-          字體大小：{fontSize}
+          {t("pdf.watermark.fontSizeValue", { size: fontSize })}
         </Typography>
         <Slider
           value={fontSize}
@@ -88,7 +91,7 @@ export default function Watermark() {
           max={120}
           step={2}
           onChange={(_, v) => setFontSize(v as number)}
-          aria-label="字體大小"
+          aria-label={t("pdf.fontSize")}
         />
       </Box>
       <Box sx={{ mt: 3 }}>
@@ -98,7 +101,7 @@ export default function Watermark() {
           onClick={addWatermark}
           disabled={busy || files.length === 0}
         >
-          加浮水印並下載
+          {t("pdf.watermark.button")}
         </Button>
       </Box>
     </ToolPageShell>

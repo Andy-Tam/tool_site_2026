@@ -30,5 +30,5 @@
 ## Privacy rules (non-negotiable)
 
 - User files must **never** be uploaded. All PDF/image/text processing happens in the browser.
-- No analytics, no tracking, no cookies. localStorage stores only the theme preference (`pageTheme`).
+- No analytics, no tracking, no cookies. localStorage stores only the theme preference (`pageTheme`) and language preference (`language`). UI is trilingual (en / zh-Hant / zh-Hans) via hand-rolled i18n in `src/i18n/` — every user-facing string goes through `t(key)` with dictionaries in `src/i18n/messages/` (en defines keys, zh files must match); utils throw `LocalizedError` instead of display text.
 - If a future feature needs server processing, update the Privacy Policy page first and get the owner's approval.

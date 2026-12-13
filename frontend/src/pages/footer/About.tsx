@@ -1,34 +1,35 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Typography } from "@mui/material";
-import { locale } from "../../config/locale";
 import PageLayout from "../../components/PageLayout";
+import { useTranslation } from "../../i18n/useTranslation";
 
 export default function About() {
+  const { t } = useTranslation();
+  const site = t("site.name");
   return (
     <PageLayout
-      title={locale.footer.about}
-      subtitle="歡迎來到 ANTRATA 工具箱，一個免費、免註冊嘅線上工具網站。"
+      title={t("footer.about")}
+      subtitle={t("about.subtitle", { site })}
       paper
     >
       <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
-        關於本站
+        {t("about.heading1")}
       </Typography>
       <Typography variant="body1" sx={{ lineHeight: 1.8, mb: 3, color: "text.secondary" }}>
-        ANTRATA 工具箱提供日常用得著嘅小工具：合併、分割、壓縮、旋轉 PDF，圖片同 PDF
-        互轉，提取文字，加頁碼同浮水印，仲有字數統計同單位計算機。唔需要安裝軟件，打開網頁就可以用。
+        {t("about.body1", { site })}
       </Typography>
       <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
-        檔案唔會上傳
+        {t("about.heading2")}
       </Typography>
       <Typography variant="body1" sx={{ lineHeight: 1.8, mb: 3, color: "text.secondary" }}>
-        所有工具都喺你嘅瀏覽器入面運行，檔案唔會傳送去任何伺服器，處理完即刻俾你下載。就算係公司文件、私人合約，都可以安心使用。詳情可以睇隱私權政策。
+        {t("about.body2")}
       </Typography>
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
         <Button variant="outlined" component={RouterLink} to="/">
-          {locale.nav.backHome}
+          {t("nav.backHome")}
         </Button>
         <Button variant="text" component={RouterLink} to="/privacy">
-          {locale.footer.privacy}
+          {t("footer.privacy")}
         </Button>
       </Box>
     </PageLayout>

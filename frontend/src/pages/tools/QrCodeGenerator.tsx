@@ -16,7 +16,8 @@ import {
   Typography,
 } from "@mui/material";
 import QRCode from "qrcode";
-import { locale } from "../../config/locale";
+import { useTranslation } from "../../i18n/useTranslation";
+import type { MessageKey } from "../../i18n/dictionaries";
 import ToolPageShell from "../../components/ToolPageShell";
 import { downloadBlob } from "../../utils/download";
 import {
@@ -41,6 +42,7 @@ function ColorField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useTranslation();
   const valid = /^#[0-9a-fA-F]{6}$/.test(value);
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
@@ -66,7 +68,7 @@ function ColorField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         error={!valid}
-        helperText={valid ? undefined : "格式：#RRGGBB"}
+        helperText={valid ? undefined : t("dev.qr.colorFormat")}
         size="small"
         sx={{ width: 150 }}
       />
@@ -75,6 +77,8 @@ function ColorField({
 }
 
 export default function QrCodeGenerator() {
+  const { t, language } = useTranslation();
+  const fmt = new Intl.NumberFormat(language);
   const [contentType, setContentType] = useState<ContentType>("text");
   const [text, setText] = useState("https://example.com");
   const [ssid, setSsid] = useState("");
@@ -97,7 +101,7 @@ export default function QrCodeGenerator() {
   const [qrResult, setQrResult] = useState<{
     key: string;
     url: string | null;
-    error: string | null;
+    error: MessageKey | null;
   }>({ key: "", url: null, error: null });
   const [copied, setCopied] = useState(false);
 
@@ -165,7 +169,7 @@ export default function QrCodeGenerator() {
           setQrResult({
             key: qrKey,
             url: null,
-            error: "內容太長，無法生成二維碼。請縮短內容，或者降低錯誤修正等級。",
+            error: "dev.qr.tooLong",
           });
         }
       });
@@ -192,26 +196,26 @@ export default function QrCodeGenerator() {
   };
 
   return (
-    <ToolPageShell toolId="qr-code" error={qrError}>
+    <ToolPageShell toolId="qr-code" error={qrError ? t(qrError) : null}>
       <Tabs
         value={contentType}
         onChange={(_, v: ContentType) => setContentType(v)}
         variant="scrollable"
         scrollButtons="auto"
-        aria-label="二維碼內容類型"
+        aria-label={t("dev.qr.contentTypeAria")}
         sx={{ mb: 3 }}
       >
-        <Tab value="text" label="文字 / 網址" />
-        <Tab value="wifi" label="Wi-Fi" />
-        <Tab value="email" label="電郵" />
-        <Tab value="tel" label="電話" />
-        <Tab value="sms" label="SMS" />
+        <Tab value="text" label={t("dev.qr.tabText")} />
+        <Tab value="wifi" label={t("dev.qr.tabWifi")} />
+        <Tab value="email" label={t("dev.qr.tabEmail")} />
+        <Tab value="tel" label={t("dev.qr.tabPhone")} />
+        <Tab value="sms" label={t("dev.qr.tabSms")} />
       </Tabs>
 
       <Box sx={{ display: "grid", gap: 2 }}>
         {contentType === "text" && (
           <TextField
-            label="文字或網址"
+            label={t("dev.qr.textLabel")}
             value={text}
             onChange={(e) => setText(e.target.value)}
             multiline
@@ -222,49 +226,49 @@ export default function QrCodeGenerator() {
         )}
         {contentType === "wifi" && (
           <>
-            <TextField label="Wi-Fi 名稱 (SSID)" value={ssid} onChange={(e) => setSsid(e.target.value)} fullWidth autoFocus />
+            <TextField label={t("dev.qr.ssid")} value={ssid} onChange={(e) => setSsid(e.target.value)} fullWidth autoFocus />
             <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", alignItems: "center" }}>
               <FormControl sx={{ minWidth: 160 }}>
-                <InputLabel id="wifi-encryption-label">加密方式</InputLabel>
+                <InputLabel id="wifi-encryption-label">{t("dev.qr.encryption")}</InputLabel>
                 <Select
                   labelId="wifi-encryption-label"
-                  label="加密方式"
+                  label={t("dev.qr.encryption")}
                   value={encryption}
                   onChange={(e) => setEncryption(e.target.value as WifiEncryption)}
                 >
                   <MenuItem value="WPA">WPA / WPA2</MenuItem>
                   <MenuItem value="WEP">WEP</MenuItem>
-                  <MenuItem value="nopass">無密碼</MenuItem>
+                  <MenuItem value="nopass">{t("dev.qr.noPassword")}</MenuItem>
                 </Select>
               </FormControl>
               <FormControlLabel
                 control={<Switch checked={hidden} onChange={(e) => setHidden(e.target.checked)} />}
-                label="隱藏網絡"
+                label={t("dev.qr.hiddenNetwork")}
               />
             </Box>
             {encryption !== "nopass" && (
               <TextField
-                label="Wi-Fi 密碼"
+                label={t("dev.qr.wifiPassword")}
                 value={wifiPassword}
                 onChange={(e) => setWifiPassword(e.target.value)}
                 fullWidth
               />
             )}
             <Alert severity="warning" variant="outlined">
-              Wi-Fi 二維碼入面包含密碼原文，任何人掃描到都可以連接。請只分享俾信任嘅人。
+              {t("dev.qr.wifiWarning")}
             </Alert>
           </>
         )}
         {contentType === "email" && (
           <>
-            <TextField label="收件人電郵" type="email" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} fullWidth autoFocus />
-            <TextField label="主旨（可選）" value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} fullWidth />
-            <TextField label="內容（可選）" value={emailBody} onChange={(e) => setEmailBody(e.target.value)} multiline minRows={3} fullWidth />
+            <TextField label={t("dev.qr.emailTo")} type="email" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} fullWidth autoFocus />
+            <TextField label={t("dev.qr.emailSubject")} value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} fullWidth />
+            <TextField label={t("dev.qr.emailBody")} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} multiline minRows={3} fullWidth />
           </>
         )}
         {contentType === "tel" && (
           <TextField
-            label="電話號碼"
+            label={t("dev.qr.phoneNumber")}
             type="tel"
             placeholder="+852 9123 4567"
             value={phone}
@@ -276,7 +280,7 @@ export default function QrCodeGenerator() {
         {contentType === "sms" && (
           <>
             <TextField
-              label="電話號碼"
+              label={t("dev.qr.phoneNumber")}
               type="tel"
               placeholder="+852 9123 4567"
               value={smsNumber}
@@ -284,7 +288,7 @@ export default function QrCodeGenerator() {
               fullWidth
               autoFocus
             />
-            <TextField label="訊息內容（可選）" value={smsMessage} onChange={(e) => setSmsMessage(e.target.value)} multiline minRows={3} fullWidth />
+            <TextField label={t("dev.qr.smsMessage")} value={smsMessage} onChange={(e) => setSmsMessage(e.target.value)} multiline minRows={3} fullWidth />
           </>
         )}
       </Box>
@@ -301,42 +305,50 @@ export default function QrCodeGenerator() {
         <Box sx={{ display: "grid", gap: 2.5 }}>
           <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
             <FormControl sx={{ minWidth: 140 }}>
-              <InputLabel id="qr-size-label">圖片大小</InputLabel>
+              <InputLabel id="qr-size-label">{t("dev.qr.imageSize")}</InputLabel>
               <Select
                 labelId="qr-size-label"
-                label="圖片大小"
+                label={t("dev.qr.imageSize")}
                 value={size}
                 onChange={(e) => setSize(Number(e.target.value))}
               >
                 {SIZES.map((s) => (
                   <MenuItem key={s} value={s}>
-                    {s} × {s} px
+                    {fmt.format(s)} × {fmt.format(s)} px
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
             <FormControl sx={{ minWidth: 170 }}>
-              <InputLabel id="qr-level-label">錯誤修正等級</InputLabel>
+              <InputLabel id="qr-level-label">{t("dev.qr.errorLevel")}</InputLabel>
               <Select
                 labelId="qr-level-label"
-                label="錯誤修正等級"
+                label={t("dev.qr.errorLevel")}
                 value={errorLevel}
                 onChange={(e) => setErrorLevel(e.target.value as ErrorLevel)}
               >
-                <MenuItem value="L">L（約 7%）</MenuItem>
-                <MenuItem value="M">M（約 15%）</MenuItem>
-                <MenuItem value="Q">Q（約 25%）</MenuItem>
-                <MenuItem value="H">H（約 30%）</MenuItem>
+                <MenuItem value="L">
+                  {t("dev.qr.levelOption", { level: "L", percent: 7 })}
+                </MenuItem>
+                <MenuItem value="M">
+                  {t("dev.qr.levelOption", { level: "M", percent: 15 })}
+                </MenuItem>
+                <MenuItem value="Q">
+                  {t("dev.qr.levelOption", { level: "Q", percent: 25 })}
+                </MenuItem>
+                <MenuItem value="H">
+                  {t("dev.qr.levelOption", { level: "H", percent: 30 })}
+                </MenuItem>
               </Select>
             </FormControl>
           </Box>
           <Box sx={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
-            <ColorField label="前景色" value={foreground} onChange={setForeground} />
-            <ColorField label="背景色" value={background} onChange={setBackground} />
+            <ColorField label={t("dev.qr.foreground")} value={foreground} onChange={setForeground} />
+            <ColorField label={t("dev.qr.background")} value={background} onChange={setBackground} />
           </Box>
           <Box>
             <Typography variant="body2" color="text.secondary" gutterBottom>
-              邊距（quiet zone）：{margin}
+              {t("dev.qr.marginLabel", { margin: fmt.format(margin) })}
             </Typography>
             <Slider
               value={margin}
@@ -345,14 +357,14 @@ export default function QrCodeGenerator() {
               max={8}
               step={1}
               marks
-              aria-label="邊距"
+              aria-label={t("dev.qr.margin")}
               sx={{ maxWidth: 320 }}
             />
           </Box>
           <TextField
-            label="二維碼內容"
+            label={t("dev.qr.payloadLabel")}
             value={payloadEmpty ? "" : payload}
-            placeholder="填好上面資料後會顯示"
+            placeholder={t("dev.qr.payloadPlaceholder")}
             multiline
             minRows={2}
             fullWidth
@@ -360,13 +372,13 @@ export default function QrCodeGenerator() {
           />
           <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
             <Button variant="contained" disableElevation onClick={downloadPng} disabled={!preview}>
-              下載 PNG
+              {t("dev.qr.downloadPng")}
             </Button>
             <Button variant="outlined" onClick={downloadSvg} disabled={!preview}>
-              下載 SVG
+              {t("dev.qr.downloadSvg")}
             </Button>
             <Button variant="outlined" onClick={copyPayload} disabled={payloadEmpty}>
-              {copied ? locale.common.copied : `${locale.common.copy}內容`}
+              {copied ? t("common.copied") : t("dev.qr.copyContent")}
             </Button>
           </Box>
         </Box>
@@ -376,7 +388,7 @@ export default function QrCodeGenerator() {
             <Box
               component="img"
               src={preview}
-              alt="二維碼預覽"
+              alt={t("dev.qr.previewAlt")}
               sx={{
                 width: "100%",
                 maxWidth: 320,
@@ -404,12 +416,12 @@ export default function QrCodeGenerator() {
               }}
             >
               <Typography variant="body2">
-                {payloadEmpty ? "輸入內容後即時預覽" : "無法生成預覽"}
+                {payloadEmpty ? t("dev.qr.previewEmpty") : t("dev.qr.previewFailed")}
               </Typography>
             </Box>
           )}
           <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
-            掃描前請確保前景同背景對比足夠
+            {t("dev.qr.contrastHint")}
           </Typography>
         </Box>
       </Box>

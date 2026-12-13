@@ -14,12 +14,18 @@ export interface ToolInfo {
   icon: string;
 }
 
-export const categoryLabels: Record<ToolCategory, string> = {
-  pdf: "PDF 工具",
-  text: "文字工具",
-  calculator: "計算工具",
-  dev: "開發工具",
-};
+/** i18n message key for a category label, e.g. t(categoryLabelKey(tool.category)). */
+export function categoryLabelKey(category: ToolCategory) {
+  return `category.${category}` as const;
+}
+
+/** i18n message keys for a tool's localized name/description. */
+export function toolNameKey(tool: ToolInfo) {
+  return `tool.${tool.id}.name` as const;
+}
+export function toolDescriptionKey(tool: ToolInfo) {
+  return `tool.${tool.id}.description` as const;
+}
 
 // Tool registry data lives in tools-meta.json so the build-time prerender
 // script (scripts/prerender.mjs) reads exactly the same list — SEO metadata,

@@ -10,12 +10,12 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { locale } from "../../config/locale";
+import { useTranslation } from "../../i18n/useTranslation";
+import { LocalizedError, localizeError } from "../../i18n/errors";
 import FileDropzone from "../../components/FileDropzone";
 import ToolPageShell from "../../components/ToolPageShell";
 import { downloadBlob, downloadBytes, formatBytes } from "../../utils/download";
 import {
-  Base64Error,
   base64ToBytes,
   base64ToText,
   bytesToBase64,
@@ -28,6 +28,7 @@ type Mode = "text" | "file";
 type Direction = "encode" | "decode";
 
 function CopyButton({ text, label }: { text: string; label: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   return (
     <Button
@@ -39,12 +40,14 @@ function CopyButton({ text, label }: { text: string; label: string }) {
         window.setTimeout(() => setCopied(false), 1500);
       }}
     >
-      {copied ? locale.common.copied : label}
+      {copied ? t("common.copied") : label}
     </Button>
   );
 }
 
 function TextMode() {
+  const { t, language } = useTranslation();
+  const fmt = new Intl.NumberFormat(language);
   const [direction, setDirection] = useState<Direction>("encode");
   const [urlSafe, setUrlSafe] = useState(false);
   const [input, setInput] = useState("");
@@ -62,10 +65,10 @@ function TextMode() {
     } catch (err) {
       return {
         output: "",
-        error: err instanceof Base64Error ? err.message : "轉換失敗。",
+        error: err instanceof LocalizedError ? localizeError(err, t) : t("dev.convertFailed"),
       };
     }
-  }, [input, direction, urlSafe]);
+  }, [input, direction, urlSafe, t]);
 
   const swap = () => {
     setDirection(direction === "encode" ? "decode" : "encode");
@@ -78,48 +81,48 @@ function TextMode() {
         <Tabs
           value={direction}
           onChange={(_, v: Direction) => setDirection(v)}
-          aria-label="編碼或解碼"
+          aria-label={t("dev.encodeDecodeAria")}
         >
-          <Tab value="encode" label="編碼 Encode" />
-          <Tab value="decode" label="解碼 Decode" />
+          <Tab value="encode" label={t("dev.encodeTab")} />
+          <Tab value="decode" label={t("dev.decodeTab")} />
         </Tabs>
         <FormControlLabel
           control={<Switch checked={urlSafe} onChange={(e) => setUrlSafe(e.target.checked)} />}
-          label="URL-safe（- _ 代替 + /，無 padding）"
+          label={t("dev.base64.urlSafeLabel")}
         />
       </Box>
 
       <TextField
-        label={direction === "encode" ? "輸入文字（支援中文 UTF-8）" : "輸入 Base64"}
+        label={direction === "encode" ? t("dev.base64.inputText") : t("dev.base64.inputBase64")}
         value={input}
         onChange={(e) => setInput(e.target.value)}
         multiline
         minRows={6}
         fullWidth
         autoFocus
-        helperText={`${[...input].length.toLocaleString()} 字元`}
+        helperText={t("dev.characters", { count: fmt.format([...input].length) })}
         slotProps={{ input: { sx: { fontFamily: "monospace", fontSize: "0.875rem" } } }}
       />
 
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
         <Button variant="outlined" onClick={swap} disabled={input === ""}>
-          ⇅ 交換方向
+          {t("dev.swapDirection")}
         </Button>
         <Button variant="outlined" onClick={() => setInput("")} disabled={input === ""}>
-          {locale.common.clear}
+          {t("common.clear")}
         </Button>
-        <CopyButton text={output} label={`${locale.common.copy}結果`} />
+        <CopyButton text={output} label={t("dev.copyResult")} />
       </Box>
 
       {error && <Alert severity="error">{error}</Alert>}
 
       <TextField
-        label={direction === "encode" ? "Base64 結果" : "解碼結果"}
+        label={direction === "encode" ? t("dev.base64.result") : t("dev.decodedResult")}
         value={output}
         multiline
         minRows={6}
         fullWidth
-        helperText={`${[...output].length.toLocaleString()} 字元`}
+        helperText={t("dev.characters", { count: fmt.format([...output].length) })}
         slotProps={{
           input: { readOnly: true, sx: { fontFamily: "monospace", fontSize: "0.875rem" } },
         }}
@@ -129,6 +132,8 @@ function TextMode() {
 }
 
 function FileMode() {
+  const { t, language } = useTranslation();
+  const fmt = new Intl.NumberFormat(language);
   const [files, setFiles] = useState<File[]>([]);
   const [fileBase64, setFileBase64] = useState("");
   const [fileError, setFileError] = useState<string | null>(null);
@@ -152,7 +157,7 @@ function FileMode() {
       const bytes = new Uint8Array(await chosen.arrayBuffer());
       setFileBase64(bytesToBase64(bytes));
     } catch {
-      setFileError(locale.common.invalidFile);
+      setFileError(t("common.invalidFile"));
     }
   };
 
@@ -170,14 +175,16 @@ function FileMode() {
       const extracted = extractBase64(decodeInput);
       const bytes = base64ToBytes(extracted.base64);
       if (bytes.length === 0) {
-        setDecodeError("請先貼上 Base64 內容。");
+        setDecodeError(t("dev.base64.pasteFirst"));
         return;
       }
       const mime = extracted.mimeType ?? mimeType;
       downloadBytes(bytes, filename.trim() || "decoded.bin", mime);
       setDecodedSize(bytes.length);
     } catch (err) {
-      setDecodeError(err instanceof Base64Error ? err.message : "解碼失敗。");
+      setDecodeError(
+        err instanceof LocalizedError ? localizeError(err, t) : t("dev.base64.decodeFailed"),
+      );
     }
   };
 
@@ -185,23 +192,27 @@ function FileMode() {
     <Box sx={{ display: "grid", gap: 4 }}>
       <Box sx={{ display: "grid", gap: 2 }}>
         <Typography variant="h6" component="h2">
-          檔案 → Base64
+          {t("dev.base64.fileToBase64")}
         </Typography>
         <FileDropzone
           files={files}
           onChange={handleFiles}
           accept="*/*"
-          hint="任何檔案都可以；較大嘅檔案 Base64 會長約 33%"
+          hint={t("dev.base64.fileHint")}
         />
         {fileError && <Alert severity="error">{fileError}</Alert>}
         {file && fileBase64 !== "" && (
           <>
             <Typography variant="body2" color="text.secondary">
-              {file.name}（{formatBytes(file.size)}）→ Base64 {fileBase64.length.toLocaleString()} 字元
+              {t("dev.base64.fileSummary", {
+                name: file.name,
+                size: formatBytes(file.size),
+                count: fmt.format(fileBase64.length),
+              })}
             </Typography>
             <FormControlLabel
               control={<Switch checked={asDataUri} onChange={(e) => setAsDataUri(e.target.checked)} />}
-              label="顯示為 data URI"
+              label={t("dev.base64.showDataUri")}
             />
             <TextField
               label="Base64"
@@ -215,14 +226,14 @@ function FileMode() {
               }}
             />
             <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-              <CopyButton text={shownBase64} label={`${locale.common.copy} Base64`} />
+              <CopyButton text={shownBase64} label={t("dev.base64.copyBase64")} />
               <Button
                 variant="outlined"
                 onClick={() =>
                   downloadBlob(new Blob([shownBase64], { type: "text/plain" }), `${file.name}.base64.txt`)
                 }
               >
-                下載 .txt
+                {t("dev.base64.downloadTxt")}
               </Button>
             </Box>
           </>
@@ -231,10 +242,10 @@ function FileMode() {
 
       <Box sx={{ display: "grid", gap: 2 }}>
         <Typography variant="h6" component="h2">
-          Base64 → 檔案
+          {t("dev.base64.base64ToFile")}
         </Typography>
         <TextField
-          label="貼上 Base64（或完整 data URI）"
+          label={t("dev.base64.pasteBase64")}
           value={decodeInput}
           onChange={(e) => setDecodeInput(e.target.value)}
           multiline
@@ -244,23 +255,23 @@ function FileMode() {
         />
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
           <TextField
-            label="下載檔案名"
+            label={t("dev.base64.downloadFilename")}
             value={filename}
             onChange={(e) => setFilename(e.target.value)}
             sx={{ flex: 1, minWidth: 200 }}
           />
           <TextField
-            label="MIME 類型"
+            label={t("dev.base64.mimeType")}
             value={mimeType}
             onChange={(e) => setMimeType(e.target.value)}
-            helperText="如果貼上 data URI 會自動使用入面嘅類型"
+            helperText={t("dev.base64.mimeHint")}
             sx={{ flex: 1, minWidth: 200 }}
           />
         </Box>
         {decodeError && <Alert severity="error">{decodeError}</Alert>}
         {decodedSize !== null && (
           <Alert severity="success" variant="outlined">
-            已解碼並下載（{formatBytes(decodedSize)}）。
+            {t("dev.base64.decodedDownloaded", { size: formatBytes(decodedSize) })}
           </Alert>
         )}
         <Box>
@@ -270,7 +281,7 @@ function FileMode() {
             onClick={decodeToFile}
             disabled={decodeInput.trim() === ""}
           >
-            解碼並下載檔案
+            {t("dev.base64.decodeAndDownload")}
           </Button>
         </Box>
       </Box>
@@ -279,17 +290,18 @@ function FileMode() {
 }
 
 export default function Base64Tool() {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>("text");
   return (
     <ToolPageShell toolId="base64">
       <Tabs
         value={mode}
         onChange={(_, v: Mode) => setMode(v)}
-        aria-label="文字或檔案模式"
+        aria-label={t("dev.base64.modeAria")}
         sx={{ mb: 3 }}
       >
-        <Tab value="text" label="文字" />
-        <Tab value="file" label="檔案" />
+        <Tab value="text" label={t("dev.base64.tabText")} />
+        <Tab value="file" label={t("dev.base64.tabFile")} />
       </Tabs>
       {mode === "text" ? <TextMode /> : <FileMode />}
     </ToolPageShell>

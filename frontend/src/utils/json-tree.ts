@@ -204,9 +204,25 @@ function countContainers(value: JsonValue): number {
  * vertically. Rendering is capped (maxNodes boxes, rows per box) so huge
  * documents stay usable; `truncated` reports when anything was dropped.
  */
+export interface GraphLabels {
+  /** e.g. "[ 3 items ]" for an array row. */
+  arrayItems: (count: number) => string;
+  /** e.g. "{ 3 keys }" for an object row. */
+  objectKeys: (count: number) => string;
+  /** Row shown when entries were hidden by the per-node cap. */
+  hiddenRows: (count: number) => string;
+}
+
+const defaultGraphLabels: GraphLabels = {
+  arrayItems: (count) => `[ ${count} ]`,
+  objectKeys: (count) => `{ ${count} }`,
+  hiddenRows: (count) => `… +${count}`,
+};
+
 export function layoutJsonGraph(
   value: JsonValue,
   maxNodes = GRAPH_DEFAULT_MAX_NODES,
+  labels: GraphLabels = defaultGraphLabels,
 ): GraphLayout {
   const totalContainers = countContainers(value);
   let budget = maxNodes;
@@ -240,7 +256,9 @@ export function layoutJsonGraph(
           const child = build(item, key, depth + 1);
           rows.push({
             key,
-            display: Array.isArray(item) ? `[ ${item.length} 項 ]` : `{ ${Object.keys(item).length} 個鍵 }`,
+            display: Array.isArray(item)
+              ? labels.arrayItems(item.length)
+              : labels.objectKeys(Object.keys(item).length),
             type: jsonTypeOf(item),
             childId: child ? child.node.id : null,
           });
@@ -256,7 +274,7 @@ export function layoutJsonGraph(
     if (hiddenRows > 0) {
       rows.push({
         key: "…",
-        display: `仲有 ${hiddenRows} 項未顯示`,
+        display: labels.hiddenRows(hiddenRows),
         type: "null",
         childId: null,
       });

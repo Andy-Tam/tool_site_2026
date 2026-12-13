@@ -6,17 +6,26 @@ import { loadPdfDocument } from "../../../utils/pdf";
 import FileDropzone from "../../../components/FileDropzone";
 import ToolPageShell from "../../../components/ToolPageShell";
 import { useToolTask } from "../../../hooks/useToolTask";
+import { useTranslation } from "../../../i18n/useTranslation";
+import { LocalizedError } from "../../../i18n/errors";
 
 export default function MergePdf() {
   const [files, setFiles] = useState<File[]>([]);
+  const { t } = useTranslation();
   const { busy, error, status, run } = useToolTask();
 
   const merge = () =>
     run(async (setStatus) => {
-      if (files.length < 2) throw new Error("請揀至少兩個 PDF 檔案嚟合併。");
+      if (files.length < 2) throw new LocalizedError("pdf.merge.error.atLeastTwo");
       const merged = await PDFDocument.create();
       for (const [index, file] of files.entries()) {
-        setStatus(`處理緊第 ${index + 1} / ${files.length} 個檔案：${file.name}`);
+        setStatus(
+          t("pdf.merge.status", {
+            current: index + 1,
+            total: files.length,
+            name: file.name,
+          }),
+        );
         const doc = await loadPdfDocument(file);
         const pages = await merged.copyPages(doc, doc.getPageIndices());
         pages.forEach((page) => merged.addPage(page));
@@ -33,7 +42,7 @@ export default function MergePdf() {
         accept="application/pdf,.pdf"
         multiple
         reorderable
-        hint="可以揀多個 PDF，用上下箭咀調整合併次序"
+        hint={t("pdf.merge.hint")}
         disabled={busy}
       />
       <Box sx={{ mt: 3 }}>
@@ -43,7 +52,7 @@ export default function MergePdf() {
           onClick={merge}
           disabled={busy || files.length < 2}
         >
-          合併並下載
+          {t("pdf.merge.button")}
         </Button>
       </Box>
     </ToolPageShell>

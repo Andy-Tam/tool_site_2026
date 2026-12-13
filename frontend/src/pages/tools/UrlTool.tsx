@@ -17,10 +17,10 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { locale } from "../../config/locale";
+import { useTranslation } from "../../i18n/useTranslation";
+import { LocalizedError, localizeError } from "../../i18n/errors";
 import ToolPageShell from "../../components/ToolPageShell";
 import {
-  UrlCodecError,
   decodeUrl,
   encodeUrl,
   parseUrlBreakdown,
@@ -30,11 +30,11 @@ import {
 type Direction = "encode" | "decode";
 
 export default function UrlTool() {
+  const { t, language } = useTranslation();
+  const fmt = new Intl.NumberFormat(language);
   const [direction, setDirection] = useState<Direction>("encode");
   const [mode, setMode] = useState<UrlEncodeMode>("component");
-  const [input, setInput] = useState(
-    "https://example.com/搜尋?q=你好 world&category=工具",
-  );
+  const [input, setInput] = useState(() => t("dev.url.sampleInput"));
   const [copied, setCopied] = useState(false);
 
   const { output, error } = useMemo(() => {
@@ -47,10 +47,10 @@ export default function UrlTool() {
     } catch (err) {
       return {
         output: "",
-        error: err instanceof UrlCodecError ? err.message : "轉換失敗。",
+        error: err instanceof LocalizedError ? localizeError(err, t) : t("dev.convertFailed"),
       };
     }
-  }, [input, direction, mode]);
+  }, [input, direction, mode, t]);
 
   // Breakdown of whichever side looks like a decoded URL.
   const breakdown = useMemo(
@@ -87,34 +87,34 @@ export default function UrlTool() {
           <Tabs
             value={direction}
             onChange={(_, v: Direction) => setDirection(v)}
-            aria-label="編碼或解碼"
+            aria-label={t("dev.encodeDecodeAria")}
           >
-            <Tab value="encode" label="編碼 Encode" />
-            <Tab value="decode" label="解碼 Decode" />
+            <Tab value="encode" label={t("dev.encodeTab")} />
+            <Tab value="decode" label={t("dev.decodeTab")} />
           </Tabs>
           <FormControl>
             <RadioGroup
               row
               value={mode}
               onChange={(e) => setMode(e.target.value as UrlEncodeMode)}
-              aria-label="編碼模式"
+              aria-label={t("dev.url.modeAria")}
             >
               <FormControlLabel
                 value="component"
                 control={<Radio size="small" />}
-                label="encodeURIComponent（全部編碼）"
+                label={t("dev.url.modeComponent")}
               />
               <FormControlLabel
                 value="uri"
                 control={<Radio size="small" />}
-                label="encodeURI（保留網址結構）"
+                label={t("dev.url.modeUri")}
               />
             </RadioGroup>
           </FormControl>
         </Box>
 
         <TextField
-          label={direction === "encode" ? "輸入文字或網址" : "輸入已編碼嘅文字或網址"}
+          label={direction === "encode" ? t("dev.url.inputEncode") : t("dev.url.inputDecode")}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           multiline
@@ -126,20 +126,20 @@ export default function UrlTool() {
 
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
           <Button variant="outlined" onClick={swap} disabled={input === ""}>
-            ⇅ 交換方向
+            {t("dev.swapDirection")}
           </Button>
           <Button variant="outlined" onClick={() => setInput("")} disabled={input === ""}>
-            {locale.common.clear}
+            {t("common.clear")}
           </Button>
           <Button variant="outlined" onClick={copyOutput} disabled={output === ""}>
-            {copied ? locale.common.copied : `${locale.common.copy}結果`}
+            {copied ? t("common.copied") : t("dev.copyResult")}
           </Button>
         </Box>
 
         {error && <Alert severity="error">{error}</Alert>}
 
         <TextField
-          label={direction === "encode" ? "編碼結果" : "解碼結果"}
+          label={direction === "encode" ? t("dev.url.encodedResult") : t("dev.decodedResult")}
           value={output}
           multiline
           minRows={4}
@@ -152,9 +152,9 @@ export default function UrlTool() {
         {breakdown && (
           <Box sx={{ mt: 2 }}>
             <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
-              網址拆解
+              {t("dev.url.breakdown")}
             </Typography>
-            <Table size="small" aria-label="網址拆解">
+            <Table size="small" aria-label={t("dev.url.breakdown")}>
               <TableBody>
                 {breakdownRows.map((row) => (
                   <TableRow key={row.label}>
@@ -170,13 +170,15 @@ export default function UrlTool() {
             {breakdown.queryParams.length > 0 && (
               <>
                 <Typography variant="subtitle1" component="h3" sx={{ mt: 3, mb: 1 }}>
-                  Query 參數（{breakdown.queryParams.length}）
+                  {t("dev.url.queryParams", {
+                    count: fmt.format(breakdown.queryParams.length),
+                  })}
                 </Typography>
-                <Table size="small" aria-label="Query 參數">
+                <Table size="small" aria-label={t("dev.url.queryParamsAria")}>
                   <TableHead>
                     <TableRow>
                       <TableCell sx={{ fontWeight: 600 }}>Key</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Value（已解碼）</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>{t("dev.url.valueDecoded")}</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>

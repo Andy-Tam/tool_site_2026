@@ -1,19 +1,21 @@
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import { AppBar, Box, Button, Container, Toolbar, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { locale } from "../config/locale";
+import { useTranslation } from "../i18n/useTranslation";
+import LanguageSwitcher from "./LanguageSwitcher";
 
-const navLinks = [
-  { to: "/", label: locale.nav.home },
-  { to: "/about", label: locale.nav.about },
-];
 
 interface HeaderProps {
   themeToggle: React.ReactNode;
 }
 
 export default function Header({ themeToggle }: HeaderProps) {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
+  const navLinks = [
+    { to: "/", label: t("nav.home") },
+    { to: "/about", label: t("nav.about") },
+  ];
   const isActive = (to: string) =>
     to === "/" ? pathname === "/" || pathname.startsWith("/tools") : pathname.startsWith(to);
 
@@ -44,15 +46,15 @@ export default function Header({ themeToggle }: HeaderProps) {
                 whiteSpace: "nowrap",
               }}
             >
-              {locale.brand}
+              ANTRATA
               <Box component="span" sx={{ color: "primary.main" }}>
                 .
               </Box>{" "}
               <Box component="span" sx={{ letterSpacing: "0.05em" }}>
-                {locale.brandSuffix}
+                {t("site.suffix")}
               </Box>
             </Typography>
-            <Box component="nav" aria-label="主導覽" sx={{ display: "flex", gap: { xs: 0, sm: 1 } }}>
+            <Box component="nav" aria-label={t("nav.mainNav")} sx={{ display: "flex", gap: { xs: 0, sm: 1 } }}>
               {navLinks.map((link) => (
                 <Button
                   key={link.to}
@@ -71,7 +73,10 @@ export default function Header({ themeToggle }: HeaderProps) {
               ))}
             </Box>
           </Box>
-          {themeToggle}
+          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+            <LanguageSwitcher />
+            {themeToggle}
+          </Box>
         </Toolbar>
       </Container>
     </AppBar>

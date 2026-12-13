@@ -20,17 +20,26 @@ import {
 import FileDropzone from "../../../components/FileDropzone";
 import ToolPageShell from "../../../components/ToolPageShell";
 import { useToolTask } from "../../../hooks/useToolTask";
+import { useTranslation } from "../../../i18n/useTranslation";
+import { LocalizedError } from "../../../i18n/errors";
 
 type CompressMode = "lossless" | "light" | "balanced" | "strong";
 
 const IMAGE_PRESETS: Record<
   Exclude<CompressMode, "lossless">,
-  { scale: number; quality: number; label: string }
+  { scale: number; quality: number }
 > = {
-  light: { scale: 2, quality: 0.85, label: "圖片壓縮・輕度（較清晰）" },
-  balanced: { scale: 1.5, quality: 0.75, label: "圖片壓縮・均衡（推薦）" },
-  strong: { scale: 1, quality: 0.6, label: "圖片壓縮・強力（檔案最細）" },
+  light: { scale: 2, quality: 0.85 },
+  balanced: { scale: 1.5, quality: 0.75 },
+  strong: { scale: 1, quality: 0.6 },
 };
+
+const MODE_LABEL_KEYS = {
+  lossless: "pdf.compress.mode.lossless",
+  light: "pdf.compress.mode.light",
+  balanced: "pdf.compress.mode.balanced",
+  strong: "pdf.compress.mode.strong",
+} as const;
 
 interface Result {
   blob: Blob;
@@ -42,12 +51,13 @@ export default function CompressPdf() {
   const [files, setFiles] = useState<File[]>([]);
   const [mode, setMode] = useState<CompressMode>("lossless");
   const [result, setResult] = useState<Result | null>(null);
+  const { t } = useTranslation();
   const { busy, error, status, run } = useToolTask();
 
   const compress = () =>
     run(async (setStatus) => {
       const file = files[0];
-      if (!file) throw new Error("請先揀一個 PDF 檔案。");
+      if (!file) throw new LocalizedError("pdf.error.chooseOne");
       setResult(null);
       let bytes: Uint8Array;
       if (mode === "lossless") {
@@ -58,7 +68,7 @@ export default function CompressPdf() {
         const pdf = await loadPdfJsDocument(file);
         const out = await PDFDocument.create();
         for (let i = 1; i <= pdf.numPages; i += 1) {
-          setStatus(`壓縮緊第 ${i} / ${pdf.numPages} 頁…`);
+          setStatus(t("pdf.compress.status", { current: i, total: pdf.numPages }));
           const page = await pdf.getPage(i);
           const viewport = page.getViewport({ scale: 1 });
           page.cleanup();
@@ -97,33 +107,35 @@ export default function CompressPdf() {
           setResult(null);
         }}
         accept="application/pdf,.pdf"
-        hint="揀一個 PDF 檔案"
+        hint={t("pdf.chooseOne")}
         disabled={busy}
       />
       <FormControl sx={{ mt: 3 }}>
         <RadioGroup
           value={mode}
           onChange={(e) => setMode(e.target.value as CompressMode)}
-          aria-label="壓縮模式"
+          aria-label={t("pdf.compress.mode")}
         >
           <FormControlLabel
             value="lossless"
             control={<Radio />}
-            label="無損重新打包（保留文字同畫質，縮減幅度視乎檔案）"
+            label={t(MODE_LABEL_KEYS.lossless)}
           />
-          {Object.entries(IMAGE_PRESETS).map(([value, preset]) => (
-            <FormControlLabel
-              key={value}
-              value={value}
-              control={<Radio />}
-              label={preset.label}
-            />
-          ))}
+          {(Object.keys(IMAGE_PRESETS) as (keyof typeof IMAGE_PRESETS)[]).map(
+            (value) => (
+              <FormControlLabel
+                key={value}
+                value={value}
+                control={<Radio />}
+                label={t(MODE_LABEL_KEYS[value])}
+              />
+            ),
+          )}
         </RadioGroup>
       </FormControl>
       {mode !== "lossless" && (
         <Alert severity="warning" sx={{ mt: 2 }}>
-          圖片壓縮會將每一頁轉成圖片：文字會變成圖片，唔可以再選取或搜尋，適合掃描文件同圖片為主嘅 PDF。
+          {t("pdf.compress.warning")}
         </Alert>
       )}
       <Box sx={{ mt: 3 }}>
@@ -133,17 +145,19 @@ export default function CompressPdf() {
           onClick={compress}
           disabled={busy || files.length === 0}
         >
-          開始壓縮
+          {t("pdf.compress.button")}
         </Button>
       </Box>
       {result && (
         <Alert severity="success" sx={{ mt: 3 }}>
           <Typography variant="body2" sx={{ mb: 1.5 }}>
-            原本 {formatBytes(result.originalSize)} → 壓縮後{" "}
-            {formatBytes(result.blob.size)}
+            {t("pdf.compress.result", {
+              original: formatBytes(result.originalSize),
+              compressed: formatBytes(result.blob.size),
+            })}
             {savedPercent > 0
-              ? `（細咗 ${savedPercent}%）`
-              : "（呢個模式冇令檔案變細，可以試下圖片壓縮）"}
+              ? t("pdf.compress.saved", { percent: savedPercent })
+              : t("pdf.compress.notSmaller")}
           </Typography>
           <Button
             variant="contained"
@@ -151,7 +165,7 @@ export default function CompressPdf() {
             size="small"
             onClick={() => downloadBlob(result.blob, result.filename)}
           >
-            下載壓縮後 PDF
+            {t("pdf.compress.download")}
           </Button>
         </Alert>
       )}

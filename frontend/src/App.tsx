@@ -6,9 +6,12 @@ import Router from "./config/routes";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { useCustomTheme } from "./hooks/useTheme";
+import LanguageProvider from "./i18n/LanguageProvider";
+import { useTranslation } from "./i18n/useTranslation";
 
-export default function App() {
+function AppShell() {
   const { theme, IconButtonComponent } = useCustomTheme();
+  const { t } = useTranslation();
 
   return (
     <ThemeProvider theme={theme}>
@@ -28,7 +31,7 @@ export default function App() {
             <Suspense
               fallback={
                 <Box sx={{ display: "flex", justifyContent: "center", py: 10 }}>
-                  <CircularProgress aria-label="載入中" />
+                  <CircularProgress aria-label={t("common.loading")} />
                 </Box>
               }
             >
@@ -39,5 +42,13 @@ export default function App() {
         </Box>
       </BrowserRouter>
     </ThemeProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppShell />
+    </LanguageProvider>
   );
 }

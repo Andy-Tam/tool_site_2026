@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { translate } from "../i18n/dictionaries";
 import { countWords, formatReadingTime } from "./word-count";
+
+const t = (key: Parameters<typeof translate>[1], params?: Parameters<typeof translate>[2]) =>
+  translate("zh-Hant", key, params);
 
 describe("countWords", () => {
   it("counts English text", () => {
@@ -42,8 +46,8 @@ describe("countWords", () => {
 
 describe("formatReadingTime", () => {
   it("formats minutes", () => {
-    expect(formatReadingTime(0)).toBe("0 分鐘");
-    expect(formatReadingTime(0.5)).toBe("少於 1 分鐘");
-    expect(formatReadingTime(2.2)).toBe("約 3 分鐘");
+    expect(formatReadingTime(0, t)).toBe("0 分鐘");
+    expect(formatReadingTime(0.5, t)).toBe("少於 1 分鐘");
+    expect(formatReadingTime(2.2, t)).toBe("約 3 分鐘");
   });
 });
