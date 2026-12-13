@@ -73,6 +73,11 @@
 加新工具時：喺 `tools-meta.json` 加一項（同平時加 page / route 一樣），
 SEO、sitemap、prerender 會自動跟，唔使另外改。
 
+- **三語介面（en / 繁體中文 / 简体中文）**：右上角切換，runtime title/meta
+  會跟所選語言；但 build-time prerender 同 sitemap 暫時只有繁體中文
+  （預設語言），未有 `/en/`、`/zh-hans/` 路由。日後做多語 SEO 時，
+  要加語言前綴路由、hreflang 同每種語言嘅 sitemap / prerender。
+
 ## 3. Google Search Console + Bing
 
 1. 去 [Google Search Console](https://search.google.com/search-console)，

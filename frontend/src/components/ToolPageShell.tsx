@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Alert, Box, Button, CircularProgress, Typography } from "@mui/material";
-import { locale } from "../config/locale";
-import { findTool } from "../config/tools";
+import { findTool, toolDescriptionKey, toolNameKey } from "../config/tools";
+import { useTranslation } from "../i18n/useTranslation";
+import type { MessageKey } from "../i18n/dictionaries";
 import PageLayout from "./PageLayout";
 import { ToolIcon } from "./ToolCard";
 
@@ -23,6 +24,7 @@ export default function ToolPageShell({
   status,
   wide = false,
 }: ToolPageShellProps) {
+  const { t, language } = useTranslation();
   const tool = findTool(toolId);
   return (
     <PageLayout
@@ -31,13 +33,15 @@ export default function ToolPageShell({
           <Box component="span" sx={{ color: "primary.main", display: "inline-flex" }}>
             <ToolIcon name={tool.icon} size={32} />
           </Box>
-          {tool.name}
-          <Typography component="span" variant="subtitle1" color="text.secondary">
-            {tool.nameEn}
-          </Typography>
+          {t(toolNameKey(tool) as MessageKey)}
+          {language !== "en" && (
+            <Typography component="span" variant="subtitle1" color="text.secondary">
+              {tool.nameEn}
+            </Typography>
+          )}
         </Box>
       }
-      subtitle={tool.description}
+      subtitle={t(toolDescriptionKey(tool) as MessageKey)}
       maxWidth={wide ? "lg" : "md"}
       topAction={
         <Button
@@ -48,13 +52,13 @@ export default function ToolPageShell({
           color="inherit"
           sx={{ borderRadius: 999 }}
         >
-          {locale.nav.backToTools}
+          {t("nav.backToTools")}
         </Button>
       }
       paper
     >
       <Alert severity="success" variant="outlined" sx={{ mb: 3 }}>
-        {locale.common.privacyNote}
+        {t("common.privacyNote")}
       </Alert>
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>

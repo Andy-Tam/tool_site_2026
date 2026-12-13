@@ -10,7 +10,7 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import { locale } from "../../config/locale";
+import { useTranslation } from "../../i18n/useTranslation";
 import ToolPageShell from "../../components/ToolPageShell";
 import { downloadBlob, formatBytes } from "../../utils/download";
 import {
@@ -111,6 +111,8 @@ function flattenVisible(
 }
 
 function TreeView({ root, query }: { root: JsonTreeNode; query: string }) {
+  const { t, language } = useTranslation();
+  const fmt = new Intl.NumberFormat(language);
   const theme = useTheme();
   const colors = typeColors(theme.palette.mode);
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
@@ -139,18 +141,18 @@ function TreeView({ root, query }: { root: JsonTreeNode; query: string }) {
     <Box>
       <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2, alignItems: "center" }}>
         <Button size="small" variant="outlined" onClick={() => setCollapsedIds(new Set())}>
-          全部展開
+          {t("dev.json.expandAll")}
         </Button>
         <Button
           size="small"
           variant="outlined"
           onClick={() => setCollapsedIds(new Set(collectContainerIds(root)))}
         >
-          全部收起
+          {t("dev.json.collapseAll")}
         </Button>
         {query.trim() !== "" && (
           <Typography variant="body2" color="text.secondary">
-            搵到 {matchCount} 個符合項目
+            {t("dev.json.matches", { count: fmt.format(matchCount) })}
           </Typography>
         )}
       </Box>
@@ -187,7 +189,11 @@ function TreeView({ root, query }: { root: JsonTreeNode; query: string }) {
               <Box
                 component="button"
                 type="button"
-                aria-label={collapsed ? `展開 ${node.key}` : `收起 ${node.key}`}
+                aria-label={
+                  collapsed
+                    ? t("dev.json.expandNode", { key: node.key })
+                    : t("dev.json.collapseNode", { key: node.key })
+                }
                 aria-expanded={!collapsed}
                 onClick={() => toggle(node.id)}
                 sx={{
@@ -214,7 +220,9 @@ function TreeView({ root, query }: { root: JsonTreeNode; query: string }) {
             </Box>
             {hasChildren || node.type === "object" || node.type === "array" ? (
               <Box component="span" sx={{ color: colors[node.type] }}>
-                {node.type === "array" ? `[ ${node.childCount} 項 ]` : `{ ${node.childCount} 個鍵 }`}
+                {node.type === "array"
+                  ? t("dev.json.arrayItems", { count: fmt.format(node.childCount) })
+                  : t("dev.json.objectKeys", { count: fmt.format(node.childCount) })}
               </Box>
             ) : (
               <Box component="span" sx={{ color: colors[node.type] }}>
@@ -225,7 +233,7 @@ function TreeView({ root, query }: { root: JsonTreeNode; query: string }) {
         ))}
         {truncated && (
           <Alert severity="warning" variant="outlined" sx={{ mt: 2 }}>
-            JSON 太大，樹狀圖只顯示頭 {TREE_RENDER_LIMIT.toLocaleString()} 行。
+            {t("dev.json.treeTruncated", { limit: fmt.format(TREE_RENDER_LIMIT) })}
           </Alert>
         )}
       </Box>
@@ -236,9 +244,19 @@ function TreeView({ root, query }: { root: JsonTreeNode; query: string }) {
 /* ---------------- Graph view ---------------- */
 
 function GraphView({ value }: { value: Parameters<typeof layoutJsonGraph>[0] }) {
+  const { t, language } = useTranslation();
+  const fmt = useMemo(() => new Intl.NumberFormat(language), [language]);
   const theme = useTheme();
   const colors = typeColors(theme.palette.mode);
-  const layout = useMemo(() => layoutJsonGraph(value), [value]);
+  const layout = useMemo(
+    () =>
+      layoutJsonGraph(value, undefined, {
+        arrayItems: (count) => t("dev.json.arrayItems", { count: fmt.format(count) }),
+        objectKeys: (count) => t("dev.json.objectKeys", { count: fmt.format(count) }),
+        hiddenRows: (count) => t("dev.json.hiddenRows", { count: fmt.format(count) }),
+      }),
+    [value, t, fmt],
+  );
   const [transform, setTransform] = useState({ x: 16, y: 16, k: 0.85 });
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
     null,
@@ -251,27 +269,39 @@ function GraphView({ value }: { value: Parameters<typeof layoutJsonGraph>[0] }) 
   return (
     <Box>
       <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2, alignItems: "center" }}>
-        <Button size="small" variant="outlined" onClick={() => zoomBy(1.25)} aria-label="放大">
-          ＋ 放大
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => zoomBy(1.25)}
+          aria-label={t("dev.json.zoomInAria")}
+        >
+          {t("dev.json.zoomIn")}
         </Button>
-        <Button size="small" variant="outlined" onClick={() => zoomBy(0.8)} aria-label="縮小">
-          － 縮小
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => zoomBy(0.8)}
+          aria-label={t("dev.json.zoomOutAria")}
+        >
+          {t("dev.json.zoomOut")}
         </Button>
         <Button
           size="small"
           variant="outlined"
           onClick={() => setTransform({ x: 16, y: 16, k: 0.85 })}
         >
-          重置視角
+          {t("dev.json.resetView")}
         </Button>
         <Typography variant="body2" color="text.secondary">
-          拖拉平移 · 滾輪縮放 · {Math.round(transform.k * 100)}%
+          {t("dev.json.graphHint", { percent: fmt.format(Math.round(transform.k * 100)) })}
         </Typography>
       </Box>
       {layout.truncated && (
         <Alert severity="warning" variant="outlined" sx={{ mb: 2 }}>
-          JSON 較大，圖形只顯示部分節點（共 {layout.totalContainers.toLocaleString()} 個物件／陣列，
-          顯示 {layout.nodes.length.toLocaleString()} 個盒）。完整內容請用樹狀圖睇。
+          {t("dev.json.graphTruncated", {
+            total: fmt.format(layout.totalContainers),
+            shown: fmt.format(layout.nodes.length),
+          })}
         </Alert>
       )}
       <Box
@@ -312,7 +342,7 @@ function GraphView({ value }: { value: Parameters<typeof layoutJsonGraph>[0] }) 
           zoomBy(e.deltaY < 0 ? 1.1 : 0.9);
         }}
       >
-        <svg width="100%" height="100%" role="img" aria-label="JSON 節點圖">
+        <svg width="100%" height="100%" role="img" aria-label={t("dev.json.graphAria")}>
           <g transform={`translate(${transform.x},${transform.y}) scale(${transform.k})`}>
             {layout.edges.map((edge) => {
               const midX = (edge.fromX + edge.toX) / 2;
@@ -387,6 +417,8 @@ function GraphView({ value }: { value: Parameters<typeof layoutJsonGraph>[0] }) 
 type View = "tree" | "graph";
 
 export default function JsonCrack() {
+  const { t, language } = useTranslation();
+  const fmt = new Intl.NumberFormat(language);
   const [text, setText] = useState(SAMPLE_JSON);
   const [view, setView] = useState<View>("graph");
   const [query, setQuery] = useState("");
@@ -440,20 +472,36 @@ export default function JsonCrack() {
           />
           {!parsed.ok && text.trim() !== "" && (
             <Alert severity="error">
-              JSON 格式錯誤
-              {parsed.line !== null
-                ? `（第 ${parsed.line} 行，第 ${parsed.column} 個字元附近）`
-                : ""}
-              ：{parsed.error}
+              {parsed.line !== null && parsed.column !== null
+                ? t("dev.json.parseErrorAt", {
+                    line: fmt.format(parsed.line),
+                    column: fmt.format(parsed.column),
+                    error: parsed.error,
+                  })
+                : t("dev.json.parseError", { error: parsed.error })}
             </Alert>
           )}
           {parsed.ok && stats && (
             <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-              <Chip label={`節點 ${stats.nodes.toLocaleString()}`} size="small" variant="outlined" />
-              <Chip label={`鍵 ${stats.keys.toLocaleString()}`} size="small" variant="outlined" />
-              <Chip label={`最大深度 ${stats.maxDepth}`} size="small" variant="outlined" />
               <Chip
-                label={`大小 ${formatBytes(new TextEncoder().encode(text).length)}`}
+                label={t("dev.json.statsNodes", { count: fmt.format(stats.nodes) })}
+                size="small"
+                variant="outlined"
+              />
+              <Chip
+                label={t("dev.json.statsKeys", { count: fmt.format(stats.keys) })}
+                size="small"
+                variant="outlined"
+              />
+              <Chip
+                label={t("dev.json.statsDepth", { depth: fmt.format(stats.maxDepth) })}
+                size="small"
+                variant="outlined"
+              />
+              <Chip
+                label={t("dev.json.statsSize", {
+                  size: formatBytes(new TextEncoder().encode(text).length),
+                })}
                 size="small"
                 variant="outlined"
               />
@@ -461,13 +509,13 @@ export default function JsonCrack() {
           )}
           <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
             <Button variant="outlined" size="small" onClick={format} disabled={!parsed.ok}>
-              格式化
+              {t("dev.json.format")}
             </Button>
             <Button variant="outlined" size="small" onClick={minify} disabled={!parsed.ok}>
-              壓縮 Minify
+              {t("dev.json.minify")}
             </Button>
             <Button variant="outlined" size="small" onClick={copyText} disabled={text === ""}>
-              {copied ? locale.common.copied : `${locale.common.copy} JSON`}
+              {copied ? t("common.copied") : t("dev.json.copyJson")}
             </Button>
             <Button
               variant="outlined"
@@ -477,13 +525,13 @@ export default function JsonCrack() {
                 downloadBlob(new Blob([text], { type: "application/json" }), "data.json")
               }
             >
-              下載 .json
+              {t("dev.json.downloadJson")}
             </Button>
             <Button variant="outlined" size="small" onClick={() => setText(SAMPLE_JSON)}>
-              載入範例
+              {t("dev.json.loadSample")}
             </Button>
             <Button variant="outlined" size="small" onClick={() => setText("")} disabled={text === ""}>
-              {locale.common.clear}
+              {t("common.clear")}
             </Button>
           </Box>
         </Box>
@@ -499,13 +547,13 @@ export default function JsonCrack() {
               mb: 2,
             }}
           >
-            <Tabs value={view} onChange={(_, v: View) => setView(v)} aria-label="檢視方式">
-              <Tab value="graph" label="圖形 Graph" />
-              <Tab value="tree" label="樹狀圖 Tree" />
+            <Tabs value={view} onChange={(_, v: View) => setView(v)} aria-label={t("dev.json.viewAria")}>
+              <Tab value="graph" label={t("dev.json.viewGraph")} />
+              <Tab value="tree" label={t("dev.json.viewTree")} />
             </Tabs>
             {view === "tree" && (
               <TextField
-                label="搜尋鍵或值"
+                label={t("dev.json.searchLabel")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 size="small"
@@ -531,7 +579,7 @@ export default function JsonCrack() {
               }}
             >
               <Typography variant="body2">
-                {text.trim() === "" ? "貼上 JSON 後即時顯示" : "修正 JSON 格式後會即時顯示"}
+                {text.trim() === "" ? t("dev.json.emptyHint") : t("dev.json.invalidHint")}
               </Typography>
             </Box>
           )}

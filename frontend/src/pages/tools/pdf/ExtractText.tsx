@@ -1,33 +1,36 @@
 import { useState } from "react";
 import { Alert, Box, Button, TextField } from "@mui/material";
-import { locale } from "../../../config/locale";
 import { baseName, downloadBlob } from "../../../utils/download";
 import { extractPdfText } from "../../../utils/pdf";
 import FileDropzone from "../../../components/FileDropzone";
 import ToolPageShell from "../../../components/ToolPageShell";
 import { useToolTask } from "../../../hooks/useToolTask";
+import { useTranslation } from "../../../i18n/useTranslation";
+import { LocalizedError } from "../../../i18n/errors";
 
 export default function ExtractText() {
   const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState("");
   const [copied, setCopied] = useState(false);
+  const { t } = useTranslation();
   const { busy, error, status, run } = useToolTask();
 
   const extract = () =>
     run(async (setStatus) => {
       const file = files[0];
-      if (!file) throw new Error("請先揀一個 PDF 檔案。");
+      if (!file) throw new LocalizedError("pdf.error.chooseOne");
       const pages = await extractPdfText(file, (page, total) =>
-        setStatus(`提取緊第 ${page} / ${total} 頁文字…`),
+        setStatus(t("pdf.extract.status", { current: page, total })),
       );
       const combined = pages
-        .map((pageText, index) => `--- 第 ${index + 1} 頁 ---\n${pageText}`)
+        .map(
+          (pageText, index) =>
+            `${t("pdf.extract.pageSeparator", { page: index + 1 })}\n${pageText}`,
+        )
         .join("\n\n");
       setText(combined);
       if (pages.every((p) => p.trim() === "")) {
-        throw new Error(
-          "呢份 PDF 提取唔到文字，可能係掃描圖片版 PDF（需要 OCR 先可以讀到文字）。",
-        );
+        throw new LocalizedError("pdf.extract.error.noText");
       }
     });
 
@@ -48,7 +51,7 @@ export default function ExtractText() {
         files={files}
         onChange={setFiles}
         accept="application/pdf,.pdf"
-        hint="揀一個 PDF 檔案"
+        hint={t("pdf.chooseOne")}
         disabled={busy}
       />
       <Box sx={{ mt: 3 }}>
@@ -58,13 +61,13 @@ export default function ExtractText() {
           onClick={extract}
           disabled={busy || files.length === 0}
         >
-          提取文字
+          {t("tool.extract-text.name")}
         </Button>
       </Box>
       {text !== "" && (
         <>
           <TextField
-            label="提取結果"
+            label={t("pdf.extract.result")}
             value={text}
             onChange={(e) => setText(e.target.value)}
             multiline
@@ -74,16 +77,16 @@ export default function ExtractText() {
           />
           <Box sx={{ display: "flex", gap: 2, mt: 2, flexWrap: "wrap" }}>
             <Button variant="outlined" onClick={copyText}>
-              {copied ? locale.common.copied : `${locale.common.copy}全部`}
+              {copied ? t("common.copied") : t("pdf.extract.copyAll")}
             </Button>
             <Button variant="outlined" onClick={downloadText}>
-              下載 .txt
+              {t("pdf.extract.downloadTxt")}
             </Button>
           </Box>
         </>
       )}
       <Alert severity="info" variant="outlined" sx={{ mt: 3 }}>
-        掃描圖片版 PDF 冇內嵌文字，提取唔到內容；嗰類檔案需要 OCR，暫時未支援。
+        {t("pdf.extract.scannedNote")}
       </Alert>
     </ToolPageShell>
   );

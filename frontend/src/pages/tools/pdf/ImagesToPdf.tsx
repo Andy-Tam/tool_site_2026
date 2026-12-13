@@ -13,6 +13,8 @@ import { downloadBytes } from "../../../utils/download";
 import FileDropzone from "../../../components/FileDropzone";
 import ToolPageShell from "../../../components/ToolPageShell";
 import { useToolTask } from "../../../hooks/useToolTask";
+import { useTranslation } from "../../../i18n/useTranslation";
+import { LocalizedError } from "../../../i18n/errors";
 
 type PageSizeMode = "fit" | "a4";
 
@@ -32,7 +34,8 @@ async function embedImage(doc: PDFDocument, file: File): Promise<PDFImage> {
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error(`「${file.name}」無法讀取，請轉用 JPG 或 PNG。`);
+  if (!ctx)
+    throw new LocalizedError("pdf.images.error.unreadable", { name: file.name });
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0);
@@ -44,14 +47,22 @@ async function embedImage(doc: PDFDocument, file: File): Promise<PDFImage> {
 export default function ImagesToPdf() {
   const [files, setFiles] = useState<File[]>([]);
   const [mode, setMode] = useState<PageSizeMode>("fit");
+  const { t } = useTranslation();
   const { busy, error, status, run } = useToolTask();
 
   const convert = () =>
     run(async (setStatus) => {
-      if (files.length === 0) throw new Error("請先揀至少一張圖片。");
+      if (files.length === 0)
+        throw new LocalizedError("pdf.images.error.chooseImage");
       const doc = await PDFDocument.create();
       for (const [index, file] of files.entries()) {
-        setStatus(`處理緊第 ${index + 1} / ${files.length} 張圖片：${file.name}`);
+        setStatus(
+          t("pdf.images.status", {
+            current: index + 1,
+            total: files.length,
+            name: file.name,
+          }),
+        );
         const image = await embedImage(doc, file);
         if (mode === "fit") {
           const page = doc.addPage([image.width, image.height]);
@@ -85,17 +96,25 @@ export default function ImagesToPdf() {
         accept="image/*"
         multiple
         reorderable
-        hint="可以揀多張圖片（JPG、PNG、WebP 等），用上下箭咀調整次序"
+        hint={t("pdf.images.hint")}
         disabled={busy}
       />
       <FormControl sx={{ mt: 3 }}>
         <RadioGroup
           value={mode}
           onChange={(e) => setMode(e.target.value as PageSizeMode)}
-          aria-label="頁面大小"
+          aria-label={t("pdf.images.pageSize")}
         >
-          <FormControlLabel value="fit" control={<Radio />} label="頁面貼合圖片大小" />
-          <FormControlLabel value="a4" control={<Radio />} label="A4 頁面（圖片置中縮放）" />
+          <FormControlLabel
+            value="fit"
+            control={<Radio />}
+            label={t("pdf.images.mode.fit")}
+          />
+          <FormControlLabel
+            value="a4"
+            control={<Radio />}
+            label={t("pdf.images.mode.a4")}
+          />
         </RadioGroup>
       </FormControl>
       <Box sx={{ mt: 3 }}>
@@ -105,7 +124,7 @@ export default function ImagesToPdf() {
           onClick={convert}
           disabled={busy || files.length === 0}
         >
-          轉換並下載 PDF
+          {t("pdf.images.button")}
         </Button>
       </Box>
     </ToolPageShell>

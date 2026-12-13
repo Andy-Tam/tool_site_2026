@@ -1,18 +1,18 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Typography } from "@mui/material";
-import { locale } from "../../config/locale";
 import PageLayout from "../../components/PageLayout";
+import { useTranslation } from "../../i18n/useTranslation";
 
 export default function Contact() {
+  const { t } = useTranslation();
   return (
     <PageLayout
-      title={locale.footer.contact}
-      subtitle="有問題、建議，或者想加新工具？歡迎聯絡。"
+      title={t("footer.contact")}
+      subtitle={t("contact.subtitle")}
       paper
     >
       <Typography variant="body1" sx={{ lineHeight: 1.8, mb: 3, color: "text.secondary" }}>
-        本站暫時未提供聯絡電郵。如果你發現工具出錯、有功能建議，或者想提出新工具嘅想法，可以去
-        GitHub repo 開 issue，我哋會喺嗰度跟進。
+        {t("contact.body")}
       </Typography>
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
         <Button
@@ -23,10 +23,10 @@ export default function Contact() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          GitHub Issues
+          {t("contact.githubIssues")}
         </Button>
         <Button variant="outlined" component={RouterLink} to="/">
-          {locale.nav.backHome}
+          {t("nav.backHome")}
         </Button>
       </Box>
     </PageLayout>

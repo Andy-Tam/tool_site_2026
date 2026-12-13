@@ -1,6 +1,13 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Card, CardActionArea, Chip, Typography } from "@mui/material";
-import { categoryLabels, type ToolInfo } from "../config/tools";
+import {
+  categoryLabelKey,
+  toolDescriptionKey,
+  toolNameKey,
+  type ToolInfo,
+} from "../config/tools";
+import { useTranslation } from "../i18n/useTranslation";
+import type { MessageKey } from "../i18n/dictionaries";
 
 /** Simple stroke icons (24x24) keyed by the registry's icon name. */
 const ICON_PATHS: Record<string, string[]> = {
@@ -45,6 +52,7 @@ export function ToolIcon({ name, size = 26 }: { name: string; size?: number }) {
 }
 
 export default function ToolCard({ tool }: { tool: ToolInfo }) {
+  const { t, language } = useTranslation();
   return (
     <Card
       variant="outlined"
@@ -79,16 +87,18 @@ export default function ToolCard({ tool }: { tool: ToolInfo }) {
         </Box>
         <Box>
           <Typography variant="h6" component="h2" sx={{ lineHeight: 1.4 }}>
-            {tool.name}
-            <Typography component="span" variant="body2" color="text.secondary" sx={{ ml: 1 }}>
-              {tool.nameEn}
-            </Typography>
+            {t(toolNameKey(tool) as MessageKey)}
+            {language !== "en" && (
+              <Typography component="span" variant="body2" color="text.secondary" sx={{ ml: 1 }}>
+                {tool.nameEn}
+              </Typography>
+            )}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            {tool.description}
+            {t(toolDescriptionKey(tool) as MessageKey)}
           </Typography>
         </Box>
-        <Chip label={categoryLabels[tool.category]} size="small" variant="outlined" sx={{ mt: "auto" }} />
+        <Chip label={t(categoryLabelKey(tool.category))} size="small" variant="outlined" sx={{ mt: "auto" }} />
       </CardActionArea>
     </Card>
   );

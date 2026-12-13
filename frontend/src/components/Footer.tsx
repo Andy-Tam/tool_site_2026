@@ -1,16 +1,16 @@
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Container, Typography } from "@mui/material";
-import { locale } from "../config/locale";
+import { useTranslation } from "../i18n/useTranslation";
 
 const currentYear = new Date().getFullYear();
 
-const footerLinks = [
-  { to: "/about", label: locale.footer.about },
-  { to: "/contact", label: locale.footer.contact },
-  { to: "/privacy", label: locale.footer.privacy },
-];
-
 export default function Footer() {
+  const { t } = useTranslation();
+  const footerLinks = [
+    { to: "/about", label: t("footer.about") },
+    { to: "/contact", label: t("footer.contact") },
+    { to: "/privacy", label: t("footer.privacy") },
+  ];
   return (
     <Box
       component="footer"
@@ -33,19 +33,19 @@ export default function Footer() {
         >
           <Box>
             <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: "0.14em" }}>
-              {locale.brand}
+              ANTRATA
               <Box component="span" sx={{ color: "primary.main" }}>
                 .
               </Box>{" "}
-              {locale.brandSuffix}
+              {t("site.suffix")}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {locale.footer.tagline}
+              {t("footer.tagline")}
             </Typography>
           </Box>
           <Box
             component="nav"
-            aria-label="頁尾導覽"
+            aria-label={t("nav.footerNav")}
             sx={{ display: "flex", gap: 3, flexWrap: "wrap" }}
           >
             {footerLinks.map((link) => (
@@ -66,8 +66,7 @@ export default function Footer() {
           </Box>
         </Box>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 4 }}>
-          © {currentYear} {locale.brand} {locale.brandSuffix}. All
-          rights reserved.
+          © {currentYear} {t("site.name")}. {t("common.allRightsReserved")}
         </Typography>
       </Container>
     </Box>

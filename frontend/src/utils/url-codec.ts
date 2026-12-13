@@ -1,6 +1,9 @@
+import { LocalizedError } from "../i18n/errors";
+
 export type UrlEncodeMode = "component" | "uri";
 
-export class UrlCodecError extends Error {}
+/** Carries an i18n message key; localize with localizeError() at the UI layer. */
+export class UrlCodecError extends LocalizedError {}
 
 export function encodeUrl(text: string, mode: UrlEncodeMode): string {
   return mode === "component" ? encodeURIComponent(text) : encodeURI(text);
@@ -10,9 +13,7 @@ export function decodeUrl(text: string, mode: UrlEncodeMode): string {
   try {
     return mode === "component" ? decodeURIComponent(text) : decodeURI(text);
   } catch {
-    throw new UrlCodecError(
-      "無法解碼：含有不完整或不合法嘅 % 編碼（例如 %ZZ 或者截斷咗嘅 UTF-8 序列）。",
-    );
+    throw new UrlCodecError("dev.url.errorDecode");
   }
 }
 
