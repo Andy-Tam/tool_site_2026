@@ -16,3 +16,6 @@ export const SITE_URL = normalizeSiteUrl(
 export const SITE_NAME = metaData.siteName;
 export const DEFAULT_DESCRIPTION = metaData.defaultDescription;
 export const OG_IMAGE_PATH = metaData.ogImage;
+
+/** Public contact email shown on the Contact page. */
+export const CONTACT_EMAIL = "andytamself@gmail.com";
