@@ -13,7 +13,7 @@
 | Frontend test | `npm run test` (vitest run, from frontend dir) |
 | Lint | `npm run lint` (oxlint, from frontend dir) |
 | Type check | `npx tsc -b` (from frontend dir) |
-| Build | `npm run build` (`tsc -b && vite build`) |
+| Build | `npm run build` (`tsc -b && vite build && node scripts/prerender.mjs` — per-route SEO HTML + sitemap + robots; see DEPLOYMENT.md) |
 
 ## Project shape
 

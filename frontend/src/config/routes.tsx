@@ -5,6 +5,7 @@ import NotFound from "../pages/NotFound";
 import About from "../pages/footer/About";
 import Contact from "../pages/footer/Contact";
 import PrivacyPolicy from "../pages/footer/PrivacyPolicy";
+import Seo from "../components/Seo";
 
 // Tool pages are lazy-loaded so pdf-lib / pdfjs-dist stay out of the
 // homepage bundle.
@@ -122,7 +123,7 @@ export default function Router() {
   };
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={<Seo path="/"><HomePage /></Seo>} />
       {Object.entries(config).map(([modKey, mod]) => {
         return Object.entries(mod.pages)
           .filter(([, modPage]) => modPage.enable)
@@ -130,11 +131,21 @@ export default function Router() {
             <Route
               key={`${modKey}-${pageKey}`}
               path={mod.path ? `${mod.path}/${modPage.path}` : modPage.path}
-              element={modPage.element}
+              element={
+                <Seo
+                  path={
+                    mod.path
+                      ? `/${mod.path}/${modPage.path}`
+                      : `/${modPage.path}`
+                  }
+                >
+                  {modPage.element}
+                </Seo>
+              }
             />
           ));
       })}
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={<Seo path="*"><NotFound /></Seo>} />
     </Routes>
   );
 }

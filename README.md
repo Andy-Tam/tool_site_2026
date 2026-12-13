@@ -43,7 +43,7 @@ npm install
 npm run dev      # 開發伺服器
 npm run lint     # oxlint
 npm run test     # vitest 單元測試
-npm run build    # tsc -b && vite build
+npm run build    # tsc -b && vite build + SEO prerender（sitemap/robots/per-route HTML）
 npm run preview  # 預覽 build 結果
 ```
 
@@ -54,3 +54,7 @@ npm run preview  # 預覽 build 結果
 - localStorage 只儲存主題偏好（亮色 / 暗色）
 
 詳情見網站嘅「隱私權政策」頁面。
+
+## 部署
+
+部署去 Cloudflare Pages、自訂 domain、Search Console、analytics 同 AdSense 準備，見 [DEPLOYMENT.md](DEPLOYMENT.md)。
