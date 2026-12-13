@@ -1,18 +1,18 @@
 import { PDFDocument } from "pdf-lib";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import { locale } from "../config/locale";
+import { LocalizedError } from "../i18n/errors";
 
 export type { PDFDocumentProxy };
 
 /**
  * Parse a page range like "1-3, 5, 8-10" into 0-based page indices.
  * Order is preserved, duplicates are removed.
- * Throws an Error with a zh-Hant message on invalid input.
+ * Throws a LocalizedError on invalid input.
  */
 export function parsePageRange(input: string, totalPages: number): number[] {
   const trimmed = input.trim();
-  if (trimmed === "") throw new Error("請輸入頁數範圍，例如：1-3, 5");
+  if (trimmed === "") throw new LocalizedError("pdf.error.rangeEmpty");
   const indices: number[] = [];
   const seen = new Set<number>();
   for (const part of trimmed.split(",")) {
@@ -28,15 +28,16 @@ export function parsePageRange(input: string, totalPages: number): number[] {
     } else if (single) {
       start = end = Number(single[1]);
     } else {
-      throw new Error(`頁數格式唔正確：「${token}」，請用例如 1-3, 5 嘅格式。`);
+      throw new LocalizedError("pdf.error.rangeFormat", { token });
     }
     if (start > end) {
-      throw new Error(`頁數範圍唔正確：「${token}」起始頁大過結束頁。`);
+      throw new LocalizedError("pdf.error.rangeReversed", { token });
     }
     if (start < 1 || end > totalPages) {
-      throw new Error(
-        `頁數超出範圍：「${token}」，呢份文件只有 ${totalPages} 頁。`,
-      );
+      throw new LocalizedError("pdf.error.rangeOutOfBounds", {
+        token,
+        total: totalPages,
+      });
     }
     for (let page = start; page <= end; page += 1) {
       const index = page - 1;
@@ -46,36 +47,41 @@ export function parsePageRange(input: string, totalPages: number): number[] {
       }
     }
   }
-  if (indices.length === 0) throw new Error("請輸入頁數範圍，例如：1-3, 5");
+  if (indices.length === 0) throw new LocalizedError("pdf.error.rangeEmpty");
   return indices;
 }
 
-/** Map any thrown error to a friendly zh-Hant message. */
-export function toolErrorMessage(error: unknown): string {
+/**
+ * Map any thrown error to a LocalizedError: our own validation errors pass
+ * through, password-protected PDFs get the encrypted-file message, and
+ * anything else (corrupt / unsupported files) the invalid-file message.
+ * Localize at the UI layer with localizeError().
+ */
+export function toLocalizedError(error: unknown): LocalizedError {
+  if (error instanceof LocalizedError) return error;
   const message = error instanceof Error ? error.message : String(error);
   const name = error instanceof Error ? error.name : "";
-  if (
-    name === "PasswordException" ||
-    /encrypt|password/i.test(message)
-  ) {
-    return locale.common.encryptedFile;
+  if (name === "PasswordException" || /encrypt|password/i.test(message)) {
+    return new LocalizedError("common.encryptedFile");
   }
-  // Our own validation errors are already zh-Hant; pass them through.
-  if (/[\u4e00-\u9fff]/.test(message)) return message;
-  return locale.common.invalidFile;
+  return new LocalizedError("common.invalidFile");
 }
 
 export function assertPdfFile(file: File): void {
   const isPdf =
     file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-  if (!isPdf) throw new Error(`「${file.name}」唔係 PDF 檔案。`);
+  if (!isPdf) throw new LocalizedError("pdf.error.notPdf", { name: file.name });
 }
 
-/** Load a PDF with pdf-lib (for editing). Throws on encrypted/corrupt files. */
+/** Load a PDF with pdf-lib (for editing). Throws a LocalizedError on encrypted/corrupt files. */
 export async function loadPdfDocument(file: File): Promise<PDFDocument> {
   assertPdfFile(file);
-  const bytes = await file.arrayBuffer();
-  return PDFDocument.load(bytes);
+  try {
+    const bytes = await file.arrayBuffer();
+    return await PDFDocument.load(bytes);
+  } catch (err) {
+    throw toLocalizedError(err);
+  }
 }
 
 let pdfJsPromise: Promise<typeof import("pdfjs-dist")> | null = null;
@@ -95,9 +101,13 @@ export async function loadPdfJsDocument(
   file: File,
 ): Promise<PDFDocumentProxy> {
   assertPdfFile(file);
-  const pdfjs = await loadPdfJs();
-  const data = new Uint8Array(await file.arrayBuffer());
-  return pdfjs.getDocument({ data }).promise;
+  try {
+    const pdfjs = await loadPdfJs();
+    const data = new Uint8Array(await file.arrayBuffer());
+    return await pdfjs.getDocument({ data }).promise;
+  } catch (err) {
+    throw toLocalizedError(err);
+  }
 }
 
 /** Extract text per page. Returns one string per page. */
@@ -154,7 +164,7 @@ export function canvasToBlob(
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) =>
-        blob ? resolve(blob) : reject(new Error("圖片產生失敗，請再試一次。")),
+        blob ? resolve(blob) : reject(new LocalizedError("pdf.error.imageFailed")),
       type,
       quality,
     );

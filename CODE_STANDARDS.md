@@ -22,11 +22,11 @@
 
 - **PROHIBIT**: Uploading user files to any server, or adding a backend that processes user files, without the owner's explicit approval.
 - **REQUIRED**: PDF tools stay client-side (pdf-lib / pdfjs-dist). Every file tool shows the privacy note 「檔案只會喺你嘅瀏覽器處理，唔會上傳」.
-- **PROHIBIT**: Adding analytics, tracking scripts or cookies. localStorage stores only the theme preference (`pageTheme`). If that ever changes, update the Privacy Policy page in the same change.
+- **PROHIBIT**: Adding analytics, tracking scripts or cookies. localStorage stores only the theme preference (`pageTheme`) and language preference (`language`). If that ever changes, update the Privacy Policy page in the same change.
 
 ## PDF tool UX
 
-- **REQUIRED**: Every file tool uses `FileDropzone`, shows a clear zh-Hant error `Alert` for invalid/encrypted/corrupt files, disables actions while processing with progress text, and offers a result download.
+- **REQUIRED**: Every file tool uses `FileDropzone`, shows a clear localized error `Alert` (en / zh-Hant / zh-Hans via `src/i18n/`) for invalid/encrypted/corrupt files, disables actions while processing with progress text, and offers a result download.
 - **REQUIRED**: Lazy-load tool pages in `src/config/routes.tsx` (`React.lazy`) so pdf-lib/pdfjs-dist stay out of the homepage bundle. pdfjs-dist is dynamically imported inside `src/utils/pdf.ts` only.
 
 ## Testing — Vitest, not Jest

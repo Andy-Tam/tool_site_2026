@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Box, Button, IconButton, List, ListItem, ListItemText, Typography } from "@mui/material";
-import { locale } from "../config/locale";
+import { useTranslation } from "../i18n/useTranslation";
 import { formatBytes } from "../utils/download";
 
 interface FileDropzoneProps {
@@ -42,6 +42,7 @@ export default function FileDropzone({
   hint,
   disabled = false,
 }: FileDropzoneProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -64,7 +65,7 @@ export default function FileDropzone({
       <Box
         role="button"
         tabIndex={disabled ? -1 : 0}
-        aria-label={locale.common.dropHint}
+        aria-label={t("common.dropHint")}
         onClick={() => !disabled && inputRef.current?.click()}
         onKeyDown={(e) => {
           if ((e.key === "Enter" || e.key === " ") && !disabled) {
@@ -116,7 +117,7 @@ export default function FileDropzone({
           </svg>
         </Box>
         <Typography variant="body1" sx={{ fontWeight: 600 }}>
-          {locale.common.dropHint}
+          {t("common.dropHint")}
         </Typography>
         {hint && (
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -124,7 +125,7 @@ export default function FileDropzone({
           </Typography>
         )}
         <Button variant="outlined" size="small" sx={{ mt: 2 }} disabled={disabled} tabIndex={-1}>
-          揀檔案
+          {t("common.chooseFiles")}
         </Button>
         <input
           ref={inputRef}
@@ -156,7 +157,7 @@ export default function FileDropzone({
                     <>
                       <IconButton
                         size="small"
-                        aria-label={`${locale.common.moveUp} ${file.name}`}
+                        aria-label={`${t("common.moveUp")} ${file.name}`}
                         disabled={disabled || index === 0}
                         onClick={() => move(index, -1)}
                       >
@@ -164,7 +165,7 @@ export default function FileDropzone({
                       </IconButton>
                       <IconButton
                         size="small"
-                        aria-label={`${locale.common.moveDown} ${file.name}`}
+                        aria-label={`${t("common.moveDown")} ${file.name}`}
                         disabled={disabled || index === files.length - 1}
                         onClick={() => move(index, 1)}
                       >
@@ -174,7 +175,7 @@ export default function FileDropzone({
                   )}
                   <IconButton
                     size="small"
-                    aria-label={`${locale.common.remove} ${file.name}`}
+                    aria-label={`${t("common.remove")} ${file.name}`}
                     disabled={disabled}
                     onClick={() => onChange(files.filter((_, i) => i !== index))}
                   >

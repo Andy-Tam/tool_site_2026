@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parsePageRange, toolErrorMessage } from "./pdf";
+import { LocalizedError } from "../i18n/errors";
+import { parsePageRange, toLocalizedError } from "./pdf";
 
 describe("parsePageRange", () => {
   it("parses single pages and ranges into 0-based indices", () => {
@@ -13,37 +14,61 @@ describe("parsePageRange", () => {
   });
 
   it("rejects empty input", () => {
-    expect(() => parsePageRange("", 10)).toThrow();
-    expect(() => parsePageRange("   ", 10)).toThrow();
+    expect(() => parsePageRange("", 10)).toThrowError(
+      expect.objectContaining({ messageKey: "pdf.error.rangeEmpty" }),
+    );
+    expect(() => parsePageRange("   ", 10)).toThrow(LocalizedError);
   });
 
   it("rejects out-of-range pages", () => {
-    expect(() => parsePageRange("0", 10)).toThrow();
-    expect(() => parsePageRange("11", 10)).toThrow();
-    expect(() => parsePageRange("8-11", 10)).toThrow();
+    expect(() => parsePageRange("0", 10)).toThrowError(
+      expect.objectContaining({
+        messageKey: "pdf.error.rangeOutOfBounds",
+        params: { token: "0", total: 10 },
+      }),
+    );
+    expect(() => parsePageRange("11", 10)).toThrow(LocalizedError);
+    expect(() => parsePageRange("8-11", 10)).toThrow(LocalizedError);
   });
 
   it("rejects reversed ranges and garbage", () => {
-    expect(() => parsePageRange("5-2", 10)).toThrow();
-    expect(() => parsePageRange("abc", 10)).toThrow();
-    expect(() => parsePageRange("1-a", 10)).toThrow();
+    expect(() => parsePageRange("5-2", 10)).toThrowError(
+      expect.objectContaining({
+        messageKey: "pdf.error.rangeReversed",
+        params: { token: "5-2" },
+      }),
+    );
+    expect(() => parsePageRange("abc", 10)).toThrowError(
+      expect.objectContaining({
+        messageKey: "pdf.error.rangeFormat",
+        params: { token: "abc" },
+      }),
+    );
+    expect(() => parsePageRange("1-a", 10)).toThrow(LocalizedError);
   });
 });
 
-describe("toolErrorMessage", () => {
-  it("maps encryption errors to a friendly message", () => {
+describe("toLocalizedError", () => {
+  it("maps encryption errors to the encrypted-file message key", () => {
     expect(
-      toolErrorMessage(new Error("Input document is encrypted")),
-    ).toContain("密碼");
-  });
-
-  it("passes through our own zh-Hant messages", () => {
-    expect(toolErrorMessage(new Error("請輸入頁數範圍"))).toBe(
-      "請輸入頁數範圍",
+      toLocalizedError(new Error("Input document is encrypted")).messageKey,
+    ).toBe("common.encryptedFile");
+    const passwordError = new Error("No password given");
+    passwordError.name = "PasswordException";
+    expect(toLocalizedError(passwordError).messageKey).toBe(
+      "common.encryptedFile",
     );
   });
 
-  it("falls back to a generic message", () => {
-    expect(toolErrorMessage(new Error("boom"))).toContain("無法讀取");
+  it("passes through our own LocalizedErrors unchanged", () => {
+    const own = new LocalizedError("pdf.error.rangeEmpty");
+    expect(toLocalizedError(own)).toBe(own);
+  });
+
+  it("falls back to the invalid-file message key", () => {
+    expect(toLocalizedError(new Error("boom")).messageKey).toBe(
+      "common.invalidFile",
+    );
+    expect(toLocalizedError("boom").messageKey).toBe("common.invalidFile");
   });
 });

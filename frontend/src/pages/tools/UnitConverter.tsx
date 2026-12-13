@@ -15,11 +15,12 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { locale } from "../../config/locale";
+import { useTranslation } from "../../i18n/useTranslation";
 import { convertUnit, formatNumber, unitCategories } from "../../utils/units";
 import ToolPageShell from "../../components/ToolPageShell";
 
 export default function UnitConverter() {
+  const { t, language } = useTranslation();
   const [categoryId, setCategoryId] = useState("length");
   const category = unitCategories.find((c) => c.id === categoryId) ?? unitCategories[0];
   const [fromId, setFromId] = useState(category.units[2]?.id ?? category.units[0].id);
@@ -50,7 +51,7 @@ export default function UnitConverter() {
 
   const copyResult = async () => {
     if (!Number.isFinite(result)) return;
-    await navigator.clipboard.writeText(formatNumber(result).replace(/,/g, ""));
+    await navigator.clipboard.writeText(formatNumber(result, language).replace(/,/g, ""));
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   };
@@ -65,7 +66,7 @@ export default function UnitConverter() {
       <Select label={label} value={unitId} onChange={(e) => onChange(e.target.value)}>
         {category.units.map((unit) => (
           <MenuItem key={unit.id} value={unit.id}>
-            {unit.label}（{unit.symbol}）
+            {t("dev.unit.option", { label: t(unit.labelKey), symbol: unit.symbol })}
           </MenuItem>
         ))}
       </Select>
@@ -78,7 +79,7 @@ export default function UnitConverter() {
         {unitCategories.map((c) => (
           <Chip
             key={c.id}
-            label={c.label}
+            label={t(c.labelKey)}
             clickable
             color={categoryId === c.id ? "primary" : "default"}
             variant={categoryId === c.id ? "filled" : "outlined"}
@@ -98,19 +99,19 @@ export default function UnitConverter() {
       >
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <TextField
-            label="數值"
+            label={t("dev.unit.value")}
             type="number"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             fullWidth
             slotProps={{ htmlInput: { inputMode: "decimal" } }}
           />
-          {unitSelect("由", fromId, setFromId)}
+          {unitSelect(t("dev.unit.from"), fromId, setFromId)}
         </Box>
         <Button
           variant="outlined"
           onClick={swap}
-          aria-label="交換單位"
+          aria-label={t("dev.unit.swap")}
           sx={{ justifySelf: "center", minWidth: 48, px: 1.5 }}
         >
           <svg
@@ -132,35 +133,41 @@ export default function UnitConverter() {
         </Button>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <TextField
-            label="結果"
-            value={Number.isFinite(result) ? formatNumber(result) : ""}
+            label={t("dev.unit.result")}
+            value={Number.isFinite(result) ? formatNumber(result, language) : ""}
             fullWidth
             slotProps={{ input: { readOnly: true } }}
           />
-          {unitSelect("換算成", toId, setToId)}
+          {unitSelect(t("dev.unit.to"), toId, setToId)}
         </Box>
       </Box>
 
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mt: 3, flexWrap: "wrap" }}>
         <Typography variant="body1" sx={{ fontWeight: 600 }}>
           {Number.isFinite(result) && fromUnit && toUnit
-            ? `${formatNumber(value)} ${fromUnit.symbol} = ${formatNumber(result)} ${toUnit.symbol}`
-            : "請輸入數值"}
+            ? `${formatNumber(value, language)} ${fromUnit.symbol} = ${formatNumber(result, language)} ${toUnit.symbol}`
+            : t("dev.unit.enterValue")}
         </Typography>
         <Button variant="outlined" size="small" onClick={copyResult} disabled={!Number.isFinite(result)}>
-          {copied ? locale.common.copied : `${locale.common.copy}結果`}
+          {copied ? t("common.copied") : t("dev.copyResult")}
         </Button>
       </Box>
 
       <Typography variant="h6" component="h2" sx={{ mt: 5, mb: 2 }}>
-        {category.label}單位一覽
+        {t("dev.unit.allUnits", { category: t(category.labelKey) })}
       </Typography>
-      <Table size="small" aria-label={`${category.label}換算表`}>
+      <Table
+        size="small"
+        aria-label={t("dev.unit.tableLabel", { category: t(category.labelKey) })}
+      >
         <TableHead>
           <TableRow>
-            <TableCell>單位</TableCell>
+            <TableCell>{t("dev.unit.unit")}</TableCell>
             <TableCell align="right">
-              {Number.isFinite(value) ? formatNumber(value) : "1"} {fromUnit?.symbol} 等於
+              {t("dev.unit.equals", {
+                value: Number.isFinite(value) ? formatNumber(value, language) : "1",
+                symbol: fromUnit?.symbol ?? "",
+              })}
             </TableCell>
           </TableRow>
         </TableHead>
@@ -168,11 +175,12 @@ export default function UnitConverter() {
           {category.units.map((unit) => (
             <TableRow key={unit.id} selected={unit.id === toId}>
               <TableCell>
-                {unit.label}（{unit.symbol}）
+                {t("dev.unit.option", { label: t(unit.labelKey), symbol: unit.symbol })}
               </TableCell>
               <TableCell align="right">
                 {formatNumber(
                   convertUnit(categoryId, Number.isFinite(value) ? value : 1, fromId, unit.id),
+                  language,
                 )}{" "}
                 {unit.symbol}
               </TableCell>

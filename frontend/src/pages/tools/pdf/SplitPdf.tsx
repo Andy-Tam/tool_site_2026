@@ -16,6 +16,8 @@ import { loadPdfDocument, parsePageRange } from "../../../utils/pdf";
 import FileDropzone from "../../../components/FileDropzone";
 import ToolPageShell from "../../../components/ToolPageShell";
 import { useToolTask } from "../../../hooks/useToolTask";
+import { useTranslation } from "../../../i18n/useTranslation";
+import { LocalizedError } from "../../../i18n/errors";
 
 type SplitMode = "extract" | "every";
 
@@ -23,12 +25,13 @@ export default function SplitPdf() {
   const [files, setFiles] = useState<File[]>([]);
   const [mode, setMode] = useState<SplitMode>("extract");
   const [range, setRange] = useState("");
+  const { t } = useTranslation();
   const { busy, error, status, run } = useToolTask();
 
   const split = () =>
     run(async (setStatus) => {
       const file = files[0];
-      if (!file) throw new Error("請先揀一個 PDF 檔案。");
+      if (!file) throw new LocalizedError("pdf.error.chooseOne");
       const doc = await loadPdfDocument(file);
       const total = doc.getPageCount();
       if (mode === "extract") {
@@ -41,7 +44,7 @@ export default function SplitPdf() {
       } else {
         const zip = new JSZip();
         for (let i = 0; i < total; i += 1) {
-          setStatus(`分割緊第 ${i + 1} / ${total} 頁…`);
+          setStatus(t("pdf.split.status", { current: i + 1, total }));
           const out = await PDFDocument.create();
           const [page] = await out.copyPages(doc, [i]);
           out.addPage(page);
@@ -62,36 +65,36 @@ export default function SplitPdf() {
         files={files}
         onChange={setFiles}
         accept="application/pdf,.pdf"
-        hint="揀一個 PDF 檔案"
+        hint={t("pdf.chooseOne")}
         disabled={busy}
       />
       <FormControl sx={{ mt: 3 }}>
         <RadioGroup
           value={mode}
           onChange={(e) => setMode(e.target.value as SplitMode)}
-          aria-label="分割模式"
+          aria-label={t("pdf.split.mode")}
         >
           <FormControlLabel
             value="extract"
             control={<Radio />}
-            label="提取指定頁數，合成一個 PDF"
+            label={t("pdf.split.mode.extract")}
           />
           <FormControlLabel
             value="every"
             control={<Radio />}
-            label="每一頁分割成獨立 PDF，打包 ZIP 下載"
+            label={t("pdf.split.mode.every")}
           />
         </RadioGroup>
       </FormControl>
       {mode === "extract" && (
         <TextField
-          label="頁數範圍"
-          placeholder="例如：1-3, 5, 8-10"
+          label={t("pdf.pageRange")}
+          placeholder={t("pdf.pageRange.placeholder", { example: "1-3, 5, 8-10" })}
           value={range}
           onChange={(e) => setRange(e.target.value)}
           fullWidth
           sx={{ mt: 2, maxWidth: 420 }}
-          helperText="用逗號分隔，可以寫範圍（1-3）或者單頁（5）"
+          helperText={t("pdf.split.rangeHelper")}
         />
       )}
       <Box sx={{ mt: 3 }}>
@@ -101,11 +104,11 @@ export default function SplitPdf() {
           onClick={split}
           disabled={busy || files.length === 0}
         >
-          分割並下載
+          {t("pdf.split.button")}
         </Button>
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-        提示：提取模式會按你輸入嘅次序排列頁面，重複頁數只會出現一次。
+        {t("pdf.split.tip")}
       </Typography>
     </ToolPageShell>
   );

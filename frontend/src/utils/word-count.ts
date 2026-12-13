@@ -1,3 +1,5 @@
+import type { TranslateFn } from "../i18n/dictionaries";
+
 export interface WordCountStats {
   /** All characters, including whitespace. */
   characters: number;
@@ -49,8 +51,8 @@ export function countWords(text: string): WordCountStats {
   };
 }
 
-export function formatReadingTime(minutes: number): string {
-  if (minutes <= 0) return "0 分鐘";
-  if (minutes < 1) return "少於 1 分鐘";
-  return `約 ${Math.ceil(minutes)} 分鐘`;
+export function formatReadingTime(minutes: number, t: TranslateFn): string {
+  if (minutes <= 0) return t("dev.wordCounter.readingTimeZero");
+  if (minutes < 1) return t("dev.wordCounter.readingTimeLessThanOne");
+  return t("dev.wordCounter.readingTimeAbout", { minutes: Math.ceil(minutes) });
 }

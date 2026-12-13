@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#14161c"/>
+  <rect x="80" y="80" width="120" height="120" rx="28" fill="#5f439e"/>
+  <path d="M170 112a24 24 0 0 0-30.4 30.4L108 174a12.6 12.6 0 1 0 17.8 17.8l31.6-31.6A24 24 0 0 0 187.8 130l-17.2 17.2-14.4-3.6-3.6-14.4z" fill="#fffdf8"/>
+  <text x="80" y="320" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" font-size="92" font-weight="800" fill="#f2f0ea">ANTRATA 工具箱</text>
+  <rect x="84" y="352" width="110" height="6" rx="3" fill="#b79cff"/>
+  <text x="80" y="432" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" font-size="42" fill="#a8adb8">免費線上工具 · 免註冊 · 檔案唔上傳</text>
+  <text x="80" y="512" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif" font-size="34" fill="#a8adb8">PDF 工具 · 二維碼 · Base64 / URL · JSON 視覺化 · 字數統計</text>
+</svg>

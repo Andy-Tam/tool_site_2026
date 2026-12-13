@@ -1,0 +1,19 @@
+{
+  "name": "ANTRATA 工具箱 — 免費線上工具",
+  "short_name": "ANTRATA 工具箱",
+  "description": "免費、免註冊嘅線上工具：PDF 工具、二維碼生成、Base64 / URL 編碼、JSON 視覺化。檔案只喺瀏覽器處理，唔會上傳。",
+  "lang": "zh-Hant",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14161c",
+  "theme_color": "#14161c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

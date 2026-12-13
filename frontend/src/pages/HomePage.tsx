@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { Box, Button, Chip, Container, TextField, Typography } from "@mui/material";
-import { locale } from "../config/locale";
-import { categoryLabels, tools, type ToolCategory } from "../config/tools";
+import { categoryLabelKey, tools, type ToolCategory } from "../config/tools";
+import { useTranslation } from "../i18n/useTranslation";
 import ToolCard from "../components/ToolCard";
 
 type CategoryFilter = ToolCategory | "all";
 
 export default function HomePage() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
 
@@ -16,21 +17,22 @@ export default function HomePage() {
       if (category !== "all" && tool.category !== category) return false;
       if (q === "") return true;
       const haystack =
-        `${tool.name} ${tool.nameEn} ${tool.description} ${tool.keywords}`.toLowerCase();
+        `${tool.name} ${tool.nameEn} ${tool.description} ${tool.keywords} ${t(`tool.${tool.id}.name` as never)} ${t(`tool.${tool.id}.description` as never)}`.toLowerCase();
       return q.split(/\s+/).every((word) => haystack.includes(word));
     });
-  }, [query, category]);
+  }, [query, category, t]);
 
   const chips: { value: CategoryFilter; label: string }[] = [
-    { value: "all", label: locale.home.allCategories },
-    { value: "pdf", label: categoryLabels.pdf },
-    { value: "text", label: categoryLabels.text },
-    { value: "calculator", label: categoryLabels.calculator },
+    { value: "all", label: t("home.allCategories") },
+    { value: "pdf", label: t(categoryLabelKey("pdf")) },
+    { value: "text", label: t(categoryLabelKey("text")) },
+    { value: "calculator", label: t(categoryLabelKey("calculator")) },
+    { value: "dev", label: t(categoryLabelKey("dev")) },
   ];
 
   return (
     <Box>
-      {/* Hero 區塊 */}
+      {/* Hero */}
       <Box
         sx={(muiTheme) => ({
           borderBottom: `1px solid ${muiTheme.palette.divider}`,
@@ -44,7 +46,7 @@ export default function HomePage() {
             color="primary"
             sx={{ fontWeight: 700, letterSpacing: "0.22em" }}
           >
-            {locale.home.eyebrow}
+            {t("home.eyebrow")}
           </Typography>
           <Typography
             variant="h3"
@@ -57,7 +59,7 @@ export default function HomePage() {
               whiteSpace: "pre-line",
             }}
           >
-            {locale.home.title}
+            {t("home.title")}
           </Typography>
           <Box
             aria-hidden="true"
@@ -74,13 +76,13 @@ export default function HomePage() {
             color="text.secondary"
             sx={{ maxWidth: 640, lineHeight: 1.8, mb: 4 }}
           >
-            {locale.home.subtitle}
+            {t("home.subtitle")}
           </Typography>
           <TextField
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={locale.home.searchPlaceholder}
-            label={locale.home.searchLabel}
+            placeholder={t("home.searchPlaceholder")}
+            label={t("home.searchLabel")}
             fullWidth
             sx={{ maxWidth: 560 }}
             slotProps={{
@@ -125,10 +127,10 @@ export default function HomePage() {
         {filtered.length === 0 ? (
           <Box sx={{ textAlign: "center", py: 8 }}>
             <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
-              {locale.home.noResults}
+              {t("home.noResults")}
             </Typography>
             <Typography color="text.secondary" sx={{ mb: 3 }}>
-              {locale.home.noResultsTip}
+              {t("home.noResultsTip")}
             </Typography>
             <Button
               variant="outlined"
@@ -137,7 +139,7 @@ export default function HomePage() {
                 setCategory("all");
               }}
             >
-              {locale.home.clearFilters}
+              {t("home.clearFilters")}
             </Button>
           </Box>
         ) : (

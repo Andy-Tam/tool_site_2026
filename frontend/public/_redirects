@@ -1,0 +1,5 @@
+# Cloudflare Pages SPA fallback: unknown paths serve the app shell
+# (React Router then renders the page, or NotFound with noindex).
+# Prerendered routes (dist/<route>/index.html) and static assets are
+# served as files first, so this only catches paths with no file.
+/* /index.html 200

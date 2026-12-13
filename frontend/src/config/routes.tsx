@@ -5,6 +5,7 @@ import NotFound from "../pages/NotFound";
 import About from "../pages/footer/About";
 import Contact from "../pages/footer/Contact";
 import PrivacyPolicy from "../pages/footer/PrivacyPolicy";
+import Seo from "../components/Seo";
 
 // Tool pages are lazy-loaded so pdf-lib / pdfjs-dist stay out of the
 // homepage bundle.
@@ -21,6 +22,10 @@ const ExtractText = lazy(() => import("../pages/tools/pdf/ExtractText"));
 const PdfToWord = lazy(() => import("../pages/tools/pdf/PdfToWord"));
 const PageNumbers = lazy(() => import("../pages/tools/pdf/PageNumbers"));
 const Watermark = lazy(() => import("../pages/tools/pdf/Watermark"));
+const QrCodeGenerator = lazy(() => import("../pages/tools/QrCodeGenerator"));
+const Base64Tool = lazy(() => import("../pages/tools/Base64Tool"));
+const UrlTool = lazy(() => import("../pages/tools/UrlTool"));
+const JsonCrack = lazy(() => import("../pages/tools/JsonCrack"));
 
 export default function Router() {
   const config: Record<
@@ -89,6 +94,10 @@ export default function Router() {
           enable: true,
         },
         watermark: { path: "watermark", element: <Watermark />, enable: true },
+        qrCode: { path: "qr-code", element: <QrCodeGenerator />, enable: true },
+        base64: { path: "base64", element: <Base64Tool />, enable: true },
+        urlEncode: { path: "url-encode", element: <UrlTool />, enable: true },
+        jsonCrack: { path: "json-crack", element: <JsonCrack />, enable: true },
       },
     },
     footer: {
@@ -114,7 +123,7 @@ export default function Router() {
   };
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={<Seo path="/"><HomePage /></Seo>} />
       {Object.entries(config).map(([modKey, mod]) => {
         return Object.entries(mod.pages)
           .filter(([, modPage]) => modPage.enable)
@@ -122,11 +131,21 @@ export default function Router() {
             <Route
               key={`${modKey}-${pageKey}`}
               path={mod.path ? `${mod.path}/${modPage.path}` : modPage.path}
-              element={modPage.element}
+              element={
+                <Seo
+                  path={
+                    mod.path
+                      ? `/${mod.path}/${modPage.path}`
+                      : `/${modPage.path}`
+                  }
+                >
+                  {modPage.element}
+                </Seo>
+              }
             />
           ));
       })}
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={<Seo path="*"><NotFound /></Seo>} />
     </Routes>
   );
 }

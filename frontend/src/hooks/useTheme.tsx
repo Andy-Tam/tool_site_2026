@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createTheme, IconButton } from "@mui/material";
-import { locale } from "../config/locale";
+import { useTranslation } from "../i18n/useTranslation";
 
 const THEME_STORAGE_KEY = "pageTheme";
 
@@ -26,6 +26,7 @@ function initialMode(): Theme {
 }
 
 export const useCustomTheme = () => {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<Theme>(initialMode);
 
   const theme = useMemo(
@@ -117,8 +118,8 @@ export const useCustomTheme = () => {
 
   const toggleLabel =
     mode === "light"
-      ? locale.theme.darkModeTitle
-      : locale.theme.lightModeTitle;
+      ? t("theme.toDark")
+      : t("theme.toLight");
 
   const IconButtonComponent = () => (
     <IconButton

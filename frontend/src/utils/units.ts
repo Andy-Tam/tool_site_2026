@@ -1,6 +1,10 @@
+import type { Language } from "../i18n/language";
+import type { MessageKey } from "../i18n/dictionaries";
+
 export interface UnitDef {
   id: string;
-  label: string;
+  /** i18n key for the localized display name; `symbol` stays untranslated. */
+  labelKey: MessageKey;
   symbol: string;
   /** Multiply a value in this unit by `toBase` to get the category base unit. Unused for temperature. */
   toBase: number;
@@ -8,107 +12,107 @@ export interface UnitDef {
 
 export interface UnitCategory {
   id: string;
-  label: string;
+  labelKey: MessageKey;
   units: UnitDef[];
 }
 
 export const unitCategories: UnitCategory[] = [
   {
     id: "length",
-    label: "長度",
+    labelKey: "dev.unitCategory.length",
     units: [
-      { id: "mm", label: "毫米", symbol: "mm", toBase: 0.001 },
-      { id: "cm", label: "厘米", symbol: "cm", toBase: 0.01 },
-      { id: "m", label: "米", symbol: "m", toBase: 1 },
-      { id: "km", label: "公里", symbol: "km", toBase: 1000 },
-      { id: "in", label: "英寸", symbol: "in", toBase: 0.0254 },
-      { id: "ft", label: "英尺", symbol: "ft", toBase: 0.3048 },
-      { id: "yd", label: "碼", symbol: "yd", toBase: 0.9144 },
-      { id: "mi", label: "英里", symbol: "mi", toBase: 1609.344 },
-      { id: "nmi", label: "海里", symbol: "nmi", toBase: 1852 },
+      { id: "mm", labelKey: "dev.unit.length.mm", symbol: "mm", toBase: 0.001 },
+      { id: "cm", labelKey: "dev.unit.length.cm", symbol: "cm", toBase: 0.01 },
+      { id: "m", labelKey: "dev.unit.length.m", symbol: "m", toBase: 1 },
+      { id: "km", labelKey: "dev.unit.length.km", symbol: "km", toBase: 1000 },
+      { id: "in", labelKey: "dev.unit.length.in", symbol: "in", toBase: 0.0254 },
+      { id: "ft", labelKey: "dev.unit.length.ft", symbol: "ft", toBase: 0.3048 },
+      { id: "yd", labelKey: "dev.unit.length.yd", symbol: "yd", toBase: 0.9144 },
+      { id: "mi", labelKey: "dev.unit.length.mi", symbol: "mi", toBase: 1609.344 },
+      { id: "nmi", labelKey: "dev.unit.length.nmi", symbol: "nmi", toBase: 1852 },
     ],
   },
   {
     id: "weight",
-    label: "重量",
+    labelKey: "dev.unitCategory.weight",
     units: [
-      { id: "mg", label: "毫克", symbol: "mg", toBase: 0.000001 },
-      { id: "g", label: "克", symbol: "g", toBase: 0.001 },
-      { id: "kg", label: "公斤", symbol: "kg", toBase: 1 },
-      { id: "t", label: "公噸", symbol: "t", toBase: 1000 },
-      { id: "oz", label: "安士", symbol: "oz", toBase: 0.028349523125 },
-      { id: "lb", label: "磅", symbol: "lb", toBase: 0.45359237 },
-      { id: "catty", label: "斤（港斤）", symbol: "斤", toBase: 0.6048 },
+      { id: "mg", labelKey: "dev.unit.weight.mg", symbol: "mg", toBase: 0.000001 },
+      { id: "g", labelKey: "dev.unit.weight.g", symbol: "g", toBase: 0.001 },
+      { id: "kg", labelKey: "dev.unit.weight.kg", symbol: "kg", toBase: 1 },
+      { id: "t", labelKey: "dev.unit.weight.t", symbol: "t", toBase: 1000 },
+      { id: "oz", labelKey: "dev.unit.weight.oz", symbol: "oz", toBase: 0.028349523125 },
+      { id: "lb", labelKey: "dev.unit.weight.lb", symbol: "lb", toBase: 0.45359237 },
+      { id: "catty", labelKey: "dev.unit.weight.catty", symbol: "斤", toBase: 0.6048 },
     ],
   },
   {
     id: "temperature",
-    label: "溫度",
+    labelKey: "dev.unitCategory.temperature",
     units: [
-      { id: "c", label: "攝氏", symbol: "°C", toBase: 1 },
-      { id: "f", label: "華氏", symbol: "°F", toBase: 1 },
-      { id: "k", label: "開爾文", symbol: "K", toBase: 1 },
+      { id: "c", labelKey: "dev.unit.temperature.c", symbol: "°C", toBase: 1 },
+      { id: "f", labelKey: "dev.unit.temperature.f", symbol: "°F", toBase: 1 },
+      { id: "k", labelKey: "dev.unit.temperature.k", symbol: "K", toBase: 1 },
     ],
   },
   {
     id: "area",
-    label: "面積",
+    labelKey: "dev.unitCategory.area",
     units: [
-      { id: "cm2", label: "平方厘米", symbol: "cm²", toBase: 0.0001 },
-      { id: "m2", label: "平方米", symbol: "m²", toBase: 1 },
-      { id: "ha", label: "公頃", symbol: "ha", toBase: 10000 },
-      { id: "km2", label: "平方公里", symbol: "km²", toBase: 1_000_000 },
-      { id: "ft2", label: "平方英尺", symbol: "ft²", toBase: 0.09290304 },
-      { id: "acre", label: "英畝", symbol: "acre", toBase: 4046.8564224 },
+      { id: "cm2", labelKey: "dev.unit.area.cm2", symbol: "cm²", toBase: 0.0001 },
+      { id: "m2", labelKey: "dev.unit.area.m2", symbol: "m²", toBase: 1 },
+      { id: "ha", labelKey: "dev.unit.area.ha", symbol: "ha", toBase: 10000 },
+      { id: "km2", labelKey: "dev.unit.area.km2", symbol: "km²", toBase: 1_000_000 },
+      { id: "ft2", labelKey: "dev.unit.area.ft2", symbol: "ft²", toBase: 0.09290304 },
+      { id: "acre", labelKey: "dev.unit.area.acre", symbol: "acre", toBase: 4046.8564224 },
     ],
   },
   {
     id: "volume",
-    label: "體積",
+    labelKey: "dev.unitCategory.volume",
     units: [
-      { id: "ml", label: "毫升", symbol: "mL", toBase: 0.001 },
-      { id: "l", label: "升", symbol: "L", toBase: 1 },
-      { id: "m3", label: "立方米", symbol: "m³", toBase: 1000 },
-      { id: "gal-us", label: "加侖（美）", symbol: "gal", toBase: 3.785411784 },
-      { id: "floz-us", label: "液量安士（美）", symbol: "fl oz", toBase: 0.0295735295625 },
-      { id: "cup-us", label: "杯（美）", symbol: "cup", toBase: 0.2365882365 },
+      { id: "ml", labelKey: "dev.unit.volume.ml", symbol: "mL", toBase: 0.001 },
+      { id: "l", labelKey: "dev.unit.volume.l", symbol: "L", toBase: 1 },
+      { id: "m3", labelKey: "dev.unit.volume.m3", symbol: "m³", toBase: 1000 },
+      { id: "gal-us", labelKey: "dev.unit.volume.gal-us", symbol: "gal", toBase: 3.785411784 },
+      { id: "floz-us", labelKey: "dev.unit.volume.floz-us", symbol: "fl oz", toBase: 0.0295735295625 },
+      { id: "cup-us", labelKey: "dev.unit.volume.cup-us", symbol: "cup", toBase: 0.2365882365 },
     ],
   },
   {
     id: "speed",
-    label: "速度",
+    labelKey: "dev.unitCategory.speed",
     units: [
-      { id: "ms", label: "米／秒", symbol: "m/s", toBase: 1 },
-      { id: "kmh", label: "公里／小時", symbol: "km/h", toBase: 1000 / 3600 },
-      { id: "mph", label: "英里／小時", symbol: "mph", toBase: 1609.344 / 3600 },
-      { id: "kn", label: "節（海里／小時）", symbol: "kn", toBase: 1852 / 3600 },
+      { id: "ms", labelKey: "dev.unit.speed.ms", symbol: "m/s", toBase: 1 },
+      { id: "kmh", labelKey: "dev.unit.speed.kmh", symbol: "km/h", toBase: 1000 / 3600 },
+      { id: "mph", labelKey: "dev.unit.speed.mph", symbol: "mph", toBase: 1609.344 / 3600 },
+      { id: "kn", labelKey: "dev.unit.speed.kn", symbol: "kn", toBase: 1852 / 3600 },
     ],
   },
   {
     id: "time",
-    label: "時間",
+    labelKey: "dev.unitCategory.time",
     units: [
-      { id: "ms", label: "毫秒", symbol: "ms", toBase: 0.001 },
-      { id: "s", label: "秒", symbol: "s", toBase: 1 },
-      { id: "min", label: "分鐘", symbol: "min", toBase: 60 },
-      { id: "h", label: "小時", symbol: "h", toBase: 3600 },
-      { id: "d", label: "日", symbol: "d", toBase: 86400 },
-      { id: "wk", label: "星期", symbol: "wk", toBase: 604800 },
+      { id: "ms", labelKey: "dev.unit.time.ms", symbol: "ms", toBase: 0.001 },
+      { id: "s", labelKey: "dev.unit.time.s", symbol: "s", toBase: 1 },
+      { id: "min", labelKey: "dev.unit.time.min", symbol: "min", toBase: 60 },
+      { id: "h", labelKey: "dev.unit.time.h", symbol: "h", toBase: 3600 },
+      { id: "d", labelKey: "dev.unit.time.d", symbol: "d", toBase: 86400 },
+      { id: "wk", labelKey: "dev.unit.time.wk", symbol: "wk", toBase: 604800 },
     ],
   },
   {
     id: "data",
-    label: "數據容量",
+    labelKey: "dev.unitCategory.data",
     units: [
-      { id: "b", label: "位元組", symbol: "B", toBase: 1 },
-      { id: "kb", label: "KB（1000）", symbol: "KB", toBase: 1000 },
-      { id: "mb", label: "MB（1000²）", symbol: "MB", toBase: 1000 ** 2 },
-      { id: "gb", label: "GB（1000³）", symbol: "GB", toBase: 1000 ** 3 },
-      { id: "tb", label: "TB（1000⁴）", symbol: "TB", toBase: 1000 ** 4 },
-      { id: "kib", label: "KiB（1024）", symbol: "KiB", toBase: 1024 },
-      { id: "mib", label: "MiB（1024²）", symbol: "MiB", toBase: 1024 ** 2 },
-      { id: "gib", label: "GiB（1024³）", symbol: "GiB", toBase: 1024 ** 3 },
-      { id: "tib", label: "TiB（1024⁴）", symbol: "TiB", toBase: 1024 ** 4 },
+      { id: "b", labelKey: "dev.unit.data.b", symbol: "B", toBase: 1 },
+      { id: "kb", labelKey: "dev.unit.data.kb", symbol: "KB", toBase: 1000 },
+      { id: "mb", labelKey: "dev.unit.data.mb", symbol: "MB", toBase: 1000 ** 2 },
+      { id: "gb", labelKey: "dev.unit.data.gb", symbol: "GB", toBase: 1000 ** 3 },
+      { id: "tb", labelKey: "dev.unit.data.tb", symbol: "TB", toBase: 1000 ** 4 },
+      { id: "kib", labelKey: "dev.unit.data.kib", symbol: "KiB", toBase: 1024 },
+      { id: "mib", labelKey: "dev.unit.data.mib", symbol: "MiB", toBase: 1024 ** 2 },
+      { id: "gib", labelKey: "dev.unit.data.gib", symbol: "GiB", toBase: 1024 ** 3 },
+      { id: "tib", labelKey: "dev.unit.data.tib", symbol: "TiB", toBase: 1024 ** 4 },
     ],
   },
 ];
@@ -153,11 +157,11 @@ export function convertUnit(
 }
 
 /** Human-friendly number: up to 10 significant digits, no trailing zeros. */
-export function formatNumber(value: number): string {
+export function formatNumber(value: number, language: Language = "en"): string {
   if (!Number.isFinite(value)) return "—";
   if (value === 0) return "0";
   const abs = Math.abs(value);
   if (abs >= 1e15 || abs < 1e-9) return value.toExponential(6);
   const rounded = Number(value.toPrecision(10));
-  return rounded.toLocaleString("en-US", { maximumFractionDigits: 10 });
+  return new Intl.NumberFormat(language, { maximumFractionDigits: 10 }).format(rounded);
 }

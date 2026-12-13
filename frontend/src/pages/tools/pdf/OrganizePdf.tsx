@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Box, Button, IconButton, Paper, Typography } from "@mui/material";
 import { PDFDocument } from "pdf-lib";
 import { baseName, downloadBytes } from "../../../utils/download";
@@ -6,11 +6,13 @@ import {
   loadPdfDocument,
   loadPdfJsDocument,
   renderPageToCanvas,
-  toolErrorMessage,
+  toLocalizedError,
 } from "../../../utils/pdf";
 import FileDropzone from "../../../components/FileDropzone";
 import ToolPageShell from "../../../components/ToolPageShell";
 import { useToolTask } from "../../../hooks/useToolTask";
+import { useTranslation } from "../../../i18n/useTranslation";
+import { LocalizedError, localizeError } from "../../../i18n/errors";
 
 interface PageItem {
   /** 0-based index in the original document */
@@ -40,6 +42,12 @@ export default function OrganizePdf() {
   const [files, setFiles] = useState<File[]>([]);
   const [pages, setPages] = useState<PageItem[]>([]);
   const [loadingThumbs, setLoadingThumbs] = useState(false);
+  const { t } = useTranslation();
+  // Latest t for the thumbnail effect, so switching language doesn't reload them.
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  });
   const { busy, error, status, setError, run } = useToolTask();
 
   useEffect(() => {
@@ -62,7 +70,8 @@ export default function OrganizePdf() {
           if (!cancelled) setPages([...items]);
         }
       } catch (err) {
-        if (!cancelled) setError(toolErrorMessage(err));
+        if (!cancelled)
+          setError(localizeError(toLocalizedError(err), tRef.current));
       } finally {
         if (!cancelled) setLoadingThumbs(false);
       }
@@ -83,8 +92,8 @@ export default function OrganizePdf() {
   const save = () =>
     run(async () => {
       const file = files[0];
-      if (!file) throw new Error("請先揀一個 PDF 檔案。");
-      if (pages.length === 0) throw new Error("至少要保留一頁。");
+      if (!file) throw new LocalizedError("pdf.error.chooseOne");
+      if (pages.length === 0) throw new LocalizedError("pdf.organize.error.keepOne");
       const doc = await loadPdfDocument(file);
       const out = await PDFDocument.create();
       const copied = await out.copyPages(
@@ -100,7 +109,7 @@ export default function OrganizePdf() {
     <ToolPageShell
       toolId="organize-pdf"
       error={error}
-      status={loadingThumbs ? "載入頁面縮圖中…" : status}
+      status={loadingThumbs ? t("pdf.organize.loadingThumbs") : status}
       wide
     >
       <FileDropzone
@@ -111,13 +120,13 @@ export default function OrganizePdf() {
           setLoadingThumbs(next.length > 0);
         }}
         accept="application/pdf,.pdf"
-        hint="揀一個 PDF 檔案，然後調整頁面次序或刪除頁面"
+        hint={t("pdf.organize.hint")}
         disabled={busy}
       />
       {pages.length > 0 && (
         <>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 3, mb: 2 }}>
-            共 {pages.length} 頁。用箭咀調整次序，或者撳 ✕ 刪除頁面。
+            {t("pdf.organize.summary", { count: pages.length })}
           </Typography>
           <Box
             sx={{
@@ -141,7 +150,9 @@ export default function OrganizePdf() {
                   <Box
                     component="img"
                     src={page.thumbnail}
-                    alt={`第 ${page.originalIndex + 1} 頁縮圖`}
+                    alt={t("pdf.organize.thumbnailAlt", {
+                      page: page.originalIndex + 1,
+                    })}
                     sx={{
                       width: "100%",
                       height: 160,
@@ -167,12 +178,17 @@ export default function OrganizePdf() {
                   </Box>
                 )}
                 <Typography variant="body2" sx={{ mt: 1, fontWeight: 600 }}>
-                  新次序 {index + 1}（原第 {page.originalIndex + 1} 頁）
+                  {t("pdf.organize.newOrder", {
+                    index: index + 1,
+                    page: page.originalIndex + 1,
+                  })}
                 </Typography>
                 <Box sx={{ display: "flex", justifyContent: "center", gap: 0.5 }}>
                   <IconButton
                     size="small"
-                    aria-label={`將原第 ${page.originalIndex + 1} 頁上移`}
+                    aria-label={t("pdf.organize.moveUp", {
+                      page: page.originalIndex + 1,
+                    })}
                     disabled={busy || index === 0}
                     onClick={() => move(index, -1)}
                   >
@@ -180,7 +196,9 @@ export default function OrganizePdf() {
                   </IconButton>
                   <IconButton
                     size="small"
-                    aria-label={`將原第 ${page.originalIndex + 1} 頁下移`}
+                    aria-label={t("pdf.organize.moveDown", {
+                      page: page.originalIndex + 1,
+                    })}
                     disabled={busy || index === pages.length - 1}
                     onClick={() => move(index, 1)}
                   >
@@ -189,7 +207,9 @@ export default function OrganizePdf() {
                   <IconButton
                     size="small"
                     color="error"
-                    aria-label={`刪除原第 ${page.originalIndex + 1} 頁`}
+                    aria-label={t("pdf.organize.deletePage", {
+                      page: page.originalIndex + 1,
+                    })}
                     disabled={busy}
                     onClick={() => setPages(pages.filter((_, i) => i !== index))}
                   >
@@ -206,7 +226,7 @@ export default function OrganizePdf() {
               onClick={save}
               disabled={busy || pages.length === 0}
             >
-              儲存並下載
+              {t("pdf.organize.button")}
             </Button>
           </Box>
         </>

@@ -18,6 +18,8 @@ import {
 import FileDropzone from "../../../components/FileDropzone";
 import ToolPageShell from "../../../components/ToolPageShell";
 import { useToolTask } from "../../../hooks/useToolTask";
+import { useTranslation } from "../../../i18n/useTranslation";
+import { LocalizedError } from "../../../i18n/errors";
 
 type ImageFormat = "png" | "jpeg";
 
@@ -26,6 +28,7 @@ export default function PdfToImages() {
   const [format, setFormat] = useState<ImageFormat>("png");
   const [scale, setScale] = useState(2);
   const [pageNumber, setPageNumber] = useState("1");
+  const { t } = useTranslation();
   const { busy, error, status, run } = useToolTask();
 
   const extension = format === "png" ? "png" : "jpg";
@@ -34,10 +37,12 @@ export default function PdfToImages() {
   const renderOne = (page: number) =>
     run(async () => {
       const file = files[0];
-      if (!file) throw new Error("請先揀一個 PDF 檔案。");
+      if (!file) throw new LocalizedError("pdf.error.chooseOne");
       const pdf = await loadPdfJsDocument(file);
       if (!Number.isInteger(page) || page < 1 || page > pdf.numPages) {
-        throw new Error(`頁數超出範圍：呢份文件只有 ${pdf.numPages} 頁。`);
+        throw new LocalizedError("pdf.toImages.error.pageOutOfRange", {
+          total: pdf.numPages,
+        });
       }
       const canvas = await renderPageToCanvas(pdf, page, scale);
       const blob = await canvasToBlob(canvas, mime);
@@ -47,11 +52,11 @@ export default function PdfToImages() {
   const renderAll = () =>
     run(async (setStatus) => {
       const file = files[0];
-      if (!file) throw new Error("請先揀一個 PDF 檔案。");
+      if (!file) throw new LocalizedError("pdf.error.chooseOne");
       const pdf = await loadPdfJsDocument(file);
       const zip = new JSZip();
       for (let i = 1; i <= pdf.numPages; i += 1) {
-        setStatus(`轉換緊第 ${i} / ${pdf.numPages} 頁…`);
+        setStatus(t("pdf.toImages.status", { current: i, total: pdf.numPages }));
         const canvas = await renderPageToCanvas(pdf, i, scale);
         const blob = await canvasToBlob(canvas, mime);
         zip.file(
@@ -69,35 +74,35 @@ export default function PdfToImages() {
         files={files}
         onChange={setFiles}
         accept="application/pdf,.pdf"
-        hint="揀一個 PDF 檔案"
+        hint={t("pdf.chooseOne")}
         disabled={busy}
       />
       <Box sx={{ display: "flex", gap: 2, mt: 3, flexWrap: "wrap" }}>
         <FormControl sx={{ minWidth: 160 }}>
-          <InputLabel>圖片格式</InputLabel>
+          <InputLabel>{t("pdf.toImages.format")}</InputLabel>
           <Select
-            label="圖片格式"
+            label={t("pdf.toImages.format")}
             value={format}
             onChange={(e) => setFormat(e.target.value as ImageFormat)}
           >
-            <MenuItem value="png">PNG（清晰）</MenuItem>
-            <MenuItem value="jpeg">JPG（檔案較細）</MenuItem>
+            <MenuItem value="png">{t("pdf.toImages.format.png")}</MenuItem>
+            <MenuItem value="jpeg">{t("pdf.toImages.format.jpg")}</MenuItem>
           </Select>
         </FormControl>
         <FormControl sx={{ minWidth: 160 }}>
-          <InputLabel>解像度</InputLabel>
+          <InputLabel>{t("pdf.toImages.resolution")}</InputLabel>
           <Select
-            label="解像度"
+            label={t("pdf.toImages.resolution")}
             value={scale}
             onChange={(e) => setScale(Number(e.target.value))}
           >
-            <MenuItem value={1}>標準（1x）</MenuItem>
-            <MenuItem value={2}>高清（2x）</MenuItem>
-            <MenuItem value={3}>超高清（3x）</MenuItem>
+            <MenuItem value={1}>{t("pdf.toImages.resolution.standard")}</MenuItem>
+            <MenuItem value={2}>{t("pdf.toImages.resolution.high")}</MenuItem>
+            <MenuItem value={3}>{t("pdf.toImages.resolution.ultra")}</MenuItem>
           </Select>
         </FormControl>
         <TextField
-          label="單頁下載：頁數"
+          label={t("pdf.toImages.singlePage")}
           type="number"
           value={pageNumber}
           onChange={(e) => setPageNumber(e.target.value)}
@@ -111,14 +116,14 @@ export default function PdfToImages() {
           onClick={renderAll}
           disabled={busy || files.length === 0}
         >
-          全部頁面打包 ZIP 下載
+          {t("pdf.toImages.downloadAll")}
         </Button>
         <Button
           variant="outlined"
           onClick={() => renderOne(Number(pageNumber))}
           disabled={busy || files.length === 0}
         >
-          只下載指定頁
+          {t("pdf.toImages.downloadSingle")}
         </Button>
       </Box>
     </ToolPageShell>
