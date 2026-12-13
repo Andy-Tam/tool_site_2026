@@ -15,7 +15,9 @@ export const footerZhHant = {
   "privacy.account.heading": "帳戶與個人資料",
   "privacy.account.body": "本站唔需要註冊或登入，唔會收集姓名、電郵或者任何個人資料。",
   "privacy.cookies.heading": "Cookies 與追蹤",
-  "privacy.cookies.body": "本站唔使用 cookies，冇加入任何 analytics 或追蹤工具。瀏覽器 localStorage 只會儲存你嘅主題偏好（亮色／暗色模式）同語言偏好，唔包含任何個人資料，你可以隨時喺瀏覽器設定入面清除。",
+  "privacy.cookies.body": "本站本身唔使用 cookies，冇加入任何 analytics 或追蹤工具（下面講嘅 Buy Me a Coffee widget 可能會設定佢自己嘅 cookies）。瀏覽器 localStorage 只會儲存你嘅主題偏好（亮色／暗色模式）同語言偏好，唔包含任何個人資料，你可以隨時喺瀏覽器設定入面清除。",
+  "privacy.support.heading": "支持 widget（Buy Me a Coffee）",
+  "privacy.support.body": "本站會載入 Buy Me a Coffee 嘅浮動支持 widget script（cdnjs.buymeacoffee.com），所以你嘅瀏覽器會連去 Buy Me a Coffee，對方可能收到你嘅 IP 地址同瀏覽器資料，並可能根據佢自己嘅私隱政策設定 cookies。如果你選擇支持本站，付款會由 Buy Me a Coffee 同 Stripe 處理，本站唔會收到或者儲存你嘅信用卡資料。呢個 widget 只係俾讀者自願打賞，唔係 analytics，亦接觸唔到你用工具處理嘅檔案——所有工具仍然完全喺你瀏覽器運行，檔案唔會上傳。",
   "privacy.changes.heading": "政策變更",
   "privacy.changes.body": "如果日後本站加入需要伺服器處理嘅功能或者 analytics，會先更新呢一頁，說明收集咩資料同用途，先至會啟用。",
 } satisfies Record<keyof typeof footerEn, string>;

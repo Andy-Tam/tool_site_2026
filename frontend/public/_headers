@@ -7,7 +7,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self "https://buymeacoffee.com" "https://www.buymeacoffee.com")
   Cross-Origin-Opener-Policy: same-origin
 
 # Hashed build assets never change at the same URL: cache forever.
