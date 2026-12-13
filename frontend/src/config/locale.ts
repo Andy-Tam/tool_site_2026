@@ -17,7 +17,7 @@ export const locale = {
     eyebrow: "ANTRATA — FREE ONLINE TOOLS",
     title: "免費工具，\n即開即用",
     subtitle:
-      "合併、分割、壓縮 PDF，字數統計，單位換算——全部免註冊、免安裝，檔案只會喺你嘅瀏覽器處理，唔會上傳去任何伺服器。",
+      "合併、分割、壓縮 PDF，二維碼生成，Base64 / URL 編碼，JSON 視覺化——全部免註冊、免安裝，檔案只會喺你嘅瀏覽器處理，唔會上傳去任何伺服器。",
     searchPlaceholder: "搜尋工具…（例如：合併、merge、字數）",
     searchLabel: "搜尋工具",
     allCategories: "全部工具",

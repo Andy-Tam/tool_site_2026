@@ -17,6 +17,10 @@ const ICON_PATHS: Record<string, string[]> = {
   watermark: ["M12 3l7 7-9 9H3v-7z", "M14 6l4 4"],
   counter: ["M5 6h14", "M5 12h14", "M5 18h8"],
   units: ["M4 7h13", "M13 3l4 4-4 4", "M20 17H7", "M11 13l-4 4 4 4"],
+  qr: ["M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h3v3h-3z", "M20 17v3h-3", "M7 7h.01", "M17 7h.01", "M7 17h.01"],
+  base64: ["M8 6l-5 6 5 6", "M16 6l5 6-5 6", "M13 4l-2 16"],
+  url: ["M10 14a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71", "M14 10a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"],
+  json: ["M8 3c-2 0-3 1-3 3v4c0 1-.5 2-2 2 1.5 0 2 1 2 2v4c0 2 1 3 3 3", "M16 3c2 0 3 1 3 3v4c0 1 .5 2 2 2-1.5 0-2 1-2 2v4c0 2-1 3-3 3"],
 };
 
 export function ToolIcon({ name, size = 26 }: { name: string; size?: number }) {

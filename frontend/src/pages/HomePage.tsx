@@ -26,6 +26,7 @@ export default function HomePage() {
     { value: "pdf", label: categoryLabels.pdf },
     { value: "text", label: categoryLabels.text },
     { value: "calculator", label: categoryLabels.calculator },
+    { value: "dev", label: categoryLabels.dev },
   ];
 
   return (

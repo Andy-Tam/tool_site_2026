@@ -23,9 +23,15 @@
 ### 計算工具
 - **單位計算機**（Unit Converter）：長度、重量、溫度、面積、體積、速度、時間、數據容量
 
+### 開發工具
+- **二維碼生成**（QR Code Generator）：文字／網址、Wi-Fi、電郵、電話、SMS，可下載 PNG / SVG
+- **Base64 編碼 / 解碼**（Base64 Encode & Decode）：文字（UTF-8）同檔案，支援 URL-safe
+- **URL 編碼 / 解碼**（URL Encode & Decode）：encodeURIComponent / encodeURI，並拆解網址同 query 參數
+- **JSON 視覺化**（JSON Crack）：樹狀圖同節點圖、格式化、壓縮、搜尋
+
 ## 技術棧
 
-同 [blog_site_2026](https://github.com/Andy-Tam/blog_site_2026) 一致：React 19 + MUI 9 + react-router-dom 7 + Vite 8 + TypeScript，oxlint 做 lint，vitest 做單元測試。PDF 處理用 pdf-lib 同 pdfjs-dist，全部喺前端完成。
+同 [blog_site_2026](https://github.com/Andy-Tam/blog_site_2026) 一致：React 19 + MUI 9 + react-router-dom 7 + Vite 8 + TypeScript，oxlint 做 lint，vitest 做單元測試。PDF 處理用 pdf-lib 同 pdfjs-dist，二維碼生成用 qrcode，全部喺前端完成。目前共 17 個工具。
 
 目前**冇後端**：所有工具都係 client-side。如果日後有工具真係需要伺服器處理（例如 OCR、Office 檔案轉換），會再考慮加 NestJS 後端，並會先更新私隱政策。
 

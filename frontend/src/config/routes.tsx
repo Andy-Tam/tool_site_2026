@@ -21,6 +21,10 @@ const ExtractText = lazy(() => import("../pages/tools/pdf/ExtractText"));
 const PdfToWord = lazy(() => import("../pages/tools/pdf/PdfToWord"));
 const PageNumbers = lazy(() => import("../pages/tools/pdf/PageNumbers"));
 const Watermark = lazy(() => import("../pages/tools/pdf/Watermark"));
+const QrCodeGenerator = lazy(() => import("../pages/tools/QrCodeGenerator"));
+const Base64Tool = lazy(() => import("../pages/tools/Base64Tool"));
+const UrlTool = lazy(() => import("../pages/tools/UrlTool"));
+const JsonCrack = lazy(() => import("../pages/tools/JsonCrack"));
 
 export default function Router() {
   const config: Record<
@@ -89,6 +93,10 @@ export default function Router() {
           enable: true,
         },
         watermark: { path: "watermark", element: <Watermark />, enable: true },
+        qrCode: { path: "qr-code", element: <QrCodeGenerator />, enable: true },
+        base64: { path: "base64", element: <Base64Tool />, enable: true },
+        urlEncode: { path: "url-encode", element: <UrlTool />, enable: true },
+        jsonCrack: { path: "json-crack", element: <JsonCrack />, enable: true },
       },
     },
     footer: {

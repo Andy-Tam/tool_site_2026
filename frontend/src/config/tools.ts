@@ -1,4 +1,4 @@
-export type ToolCategory = "pdf" | "text" | "calculator";
+export type ToolCategory = "pdf" | "text" | "calculator" | "dev";
 
 export interface ToolInfo {
   id: string;
@@ -16,6 +16,7 @@ export const categoryLabels: Record<ToolCategory, string> = {
   pdf: "PDF 工具",
   text: "文字工具",
   calculator: "計算工具",
+  dev: "開發工具",
 };
 
 export const tools: ToolInfo[] = [
@@ -149,6 +150,47 @@ export const tools: ToolInfo[] = [
     keywords: "unit converter convert 單位 換算 計算機 長度 重量 溫度",
     icon: "units",
   },
+  {
+    id: "qr-code",
+    path: "/tools/qr-code",
+    name: "二維碼生成",
+    nameEn: "QR Code Generator",
+    description: "生成文字、網址、Wi-Fi、電郵、電話、SMS 二維碼，可下載 PNG / SVG。",
+    category: "dev",
+    keywords: "qr code qrcode generate 二維碼 生成 wifi",
+    icon: "qr",
+  },
+  {
+    id: "base64",
+    path: "/tools/base64",
+    name: "Base64 編碼 / 解碼",
+    nameEn: "Base64 Encode & Decode",
+    description: "文字同檔案嘅 Base64 編碼、解碼，支援 UTF-8 中文同 URL-safe。",
+    category: "dev",
+    keywords: "base64 encode decode 編碼 解碼 轉換",
+    icon: "base64",
+  },
+  {
+    id: "url-encode",
+    path: "/tools/url-encode",
+    name: "URL 編碼 / 解碼",
+    nameEn: "URL Encode & Decode",
+    description: "URL encode / decode，並拆解網址嘅 protocol、host 同 query 參數。",
+    category: "dev",
+    keywords: "url encode decode encodeURIComponent 編碼 解碼 網址",
+    icon: "url",
+  },
+  {
+    id: "json-crack",
+    path: "/tools/json-crack",
+    name: "JSON 視覺化",
+    nameEn: "JSON Crack",
+    description: "將 JSON 變成樹狀圖同節點圖，格式化、壓縮、搜尋一目了然。",
+    category: "dev",
+    keywords: "json crack viewer visualizer format tree graph 格式化 視覺化",
+    icon: "json",
+  },
+
 ];
 
 export function findTool(id: string): ToolInfo {
