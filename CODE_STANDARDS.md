@@ -22,7 +22,7 @@
 
 - **PROHIBIT**: Uploading user files to any server, or adding a backend that processes user files, without the owner's explicit approval.
 - **REQUIRED**: PDF tools stay client-side (pdf-lib / pdfjs-dist). Every file tool shows the privacy note 「檔案只會喺你嘅瀏覽器處理，唔會上傳」.
-- **PROHIBIT**: Adding analytics, tracking scripts or cookies. localStorage stores only the theme preference (`pageTheme`) and language preference (`language`). If that ever changes, update the Privacy Policy page in the same change.
+- **PROHIBIT**: Adding analytics, tracking scripts or cookies. Sole exception: the owner-approved Buy Me a Coffee support widget in `frontend/index.html`, disclosed in the Privacy Policy. localStorage stores only the theme preference (`pageTheme`) and language preference (`language`). If that ever changes, update the Privacy Policy page in the same change.
 
 ## PDF tool UX
 

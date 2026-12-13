@@ -13,7 +13,9 @@ export const footerEn = {
   "privacy.account.heading": "Accounts and personal data",
   "privacy.account.body": "This site requires no registration or sign-in, and does not collect your name, email address or any other personal data.",
   "privacy.cookies.heading": "Cookies and tracking",
-  "privacy.cookies.body": "This site does not use cookies and includes no analytics or tracking tools. Your browser's localStorage stores only your theme preference (light / dark mode) and your language preference. It contains no personal data, and you can clear it at any time in your browser settings.",
+  "privacy.cookies.body": "This site itself does not use cookies and includes no analytics or tracking tools (the Buy Me a Coffee widget described below may set its own cookies). Your browser's localStorage stores only your theme preference (light / dark mode) and your language preference. It contains no personal data, and you can clear it at any time in your browser settings.",
+  "privacy.support.heading": "Support widget (Buy Me a Coffee)",
+  "privacy.support.body": "This site loads a floating support widget script from Buy Me a Coffee (cdnjs.buymeacoffee.com), so your browser connects to Buy Me a Coffee, which may receive your IP address and browser information and may set its own cookies under its own privacy policy. If you choose to support the site, payment is handled by Buy Me a Coffee and Stripe; this site never receives or stores your card details. This widget is only for optional tips — it is not analytics, and it has no access to the files you process with the tools, which still run entirely in your browser and are never uploaded.",
   "privacy.changes.heading": "Changes to this policy",
   "privacy.changes.body": "If this site later adds features that require server-side processing, or adds analytics, this page will be updated first to explain what data is collected and why, before those features are enabled.",
 } as const;

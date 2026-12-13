@@ -66,8 +66,8 @@
   X-Frame-Options、Permissions-Policy；`/assets/*` 長快取、HTML no-cache）。
   **暫時冇加 CSP**：MUI/emotion 要 inline styles、pdfjs 要 worker、
   下載用 blob URL，嚴格 CSP 好易整壞功能；日後想加可以由呢個候選開始逐項測試：
-  `default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; script-src 'self'`
-  （加 analytics / AdSense 後要再放寬對應 domain，測試晒 PDF 工具先好上線）。
+  `default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; script-src 'self' https://cdnjs.buymeacoffee.com`
+  （Buy Me a Coffee widget 已加入，CSP 仲要放行佢嘅 frame/connect domain；加 analytics / AdSense 後要再放寬對應 domain，測試晒 PDF 工具同 widget 先好上線）。
 - **`site.webmanifest`**：PWA 基本資料（名稱、主題色、icon）。
 
 加新工具時：喺 `tools-meta.json` 加一項（同平時加 page / route 一樣），
