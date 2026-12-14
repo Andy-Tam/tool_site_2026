@@ -1,6 +1,6 @@
 {
   "siteName": "ANTRATA 工具箱",
-  "fallbackSiteUrl": "https://antrata-tools.pages.dev",
+  "fallbackSiteUrl": "https://tools.antrata.com",
   "defaultDescription": "ANTRATA 工具箱 — 免費線上工具：合併、分割、壓縮 PDF，二維碼生成，Base64 / URL 編碼，JSON 視覺化，字數統計，單位計算機。免註冊，檔案只喺瀏覽器處理，唔會上傳。",
   "ogImage": "/og-image.svg",
   "staticPages": [

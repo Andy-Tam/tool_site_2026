@@ -5,10 +5,9 @@ import { normalizeSiteUrl } from "./seo-lib.mjs";
  * Site-wide SEO/deployment config.
  *
  * SITE_URL comes from the VITE_SITE_URL environment variable at build time
- * (set it in Cloudflare Pages once the real domain is chosen — see
- * DEPLOYMENT.md). The fallback is the placeholder Pages subdomain and MUST
- * be replaced via VITE_SITE_URL before launch, otherwise canonical URLs,
- * sitemap.xml and OG tags will point at the placeholder.
+ * (set in Cloudflare Pages — see DEPLOYMENT.md). The fallback is the
+ * production domain, so canonical URLs, sitemap.xml and OG tags stay
+ * correct even without the env var.
  */
 export const SITE_URL = normalizeSiteUrl(
   import.meta.env.VITE_SITE_URL || metaData.fallbackSiteUrl,
@@ -18,4 +17,4 @@ export const DEFAULT_DESCRIPTION = metaData.defaultDescription;
 export const OG_IMAGE_PATH = metaData.ogImage;
 
 /** Public contact email shown on the Contact page. */
-export const CONTACT_EMAIL = "andytamself@gmail.com";
+export const CONTACT_EMAIL = "hello@antrata.com";
