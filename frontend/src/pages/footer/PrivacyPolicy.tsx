@@ -32,6 +32,10 @@ export default function PrivacyPolicy() {
       <Section title={t("privacy.cookies.heading")}>
         {t("privacy.cookies.body")}
       </Section>
+      <Section title={t("privacy.analytics.heading")}>
+        {t("privacy.analytics.body")}
+      </Section>
+
       <Section title={t("privacy.support.heading")}>
         {t("privacy.support.body")}
       </Section>

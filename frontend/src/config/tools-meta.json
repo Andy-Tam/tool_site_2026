@@ -22,7 +22,7 @@
     {
       "path": "/privacy",
       "name": "隱私權政策",
-      "description": "ANTRATA 工具箱隱私權政策：檔案只喺瀏覽器處理、唔上傳，唔用 cookies，冇 analytics 或追蹤。"
+      "description": "ANTRATA 工具箱隱私權政策：檔案只喺瀏覽器處理、唔上傳，唔用 cookies，使用免 cookie 嘅 Cloudflare Web Analytics。"
     }
   ],
   "tools": [

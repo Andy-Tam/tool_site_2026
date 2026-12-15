@@ -52,7 +52,7 @@ npm run preview  # 預覽 build 結果
 ## 私隱
 
 - 所有檔案只會喺你嘅瀏覽器處理，唔會上傳、唔會儲存
-- 唔需要註冊，本站本身唔用 cookies，冇 analytics / 追蹤（Buy Me a Coffee 支持 widget 可能設定佢自己嘅 cookies，詳情見隱私權政策）
+- 唔需要註冊，本站本身唔用 cookies，使用免 cookie 嘅 Cloudflare Web Analytics 睇彙總流量（Buy Me a Coffee 支持 widget 可能設定佢自己嘅 cookies，詳情見隱私權政策）
 - localStorage 只儲存主題偏好（亮色 / 暗色）同語言偏好
 
 詳情見網站嘅「隱私權政策」頁面。

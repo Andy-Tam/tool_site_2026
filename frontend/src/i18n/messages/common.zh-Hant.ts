@@ -56,7 +56,7 @@ export const commonZhHant = {
   "seo.contact.title": "聯絡",
   "seo.contact.description": "聯絡 ANTRATA 工具箱：有問題、建議，或者想加新工具，歡迎聯絡。",
   "seo.privacy.title": "隱私權政策",
-  "seo.privacy.description": "ANTRATA 工具箱隱私權政策：檔案只喺瀏覽器處理、唔上傳，唔用 cookies，冇 analytics 或追蹤。",
+  "seo.privacy.description": "ANTRATA 工具箱隱私權政策：檔案只喺瀏覽器處理、唔上傳，唔用 cookies，使用免 cookie 嘅 Cloudflare Web Analytics。",
   "tool.merge-pdf.name": "合併 PDF",
   "tool.merge-pdf.description": "將多個 PDF 合併成一個檔案，可以自由調整次序。",
   "tool.split-pdf.name": "分割 PDF",

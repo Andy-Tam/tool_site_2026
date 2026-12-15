@@ -54,7 +54,7 @@ export const commonEn = {
   "seo.contact.title": "Contact",
   "seo.contact.description": "Contact ANTRATA Tools: questions, suggestions, or a tool you'd like to see — get in touch.",
   "seo.privacy.title": "Privacy Policy",
-  "seo.privacy.description": "ANTRATA Tools privacy policy: files are processed in your browser and never uploaded, no cookies, no analytics or tracking.",
+  "seo.privacy.description": "ANTRATA Tools privacy policy: files are processed in your browser and never uploaded, no cookies, cookieless Cloudflare Web Analytics.",
   "tool.merge-pdf.name": "Merge PDF",
   "tool.merge-pdf.description": "Merge multiple PDF files into one, in any order.",
   "tool.split-pdf.name": "Split PDF",

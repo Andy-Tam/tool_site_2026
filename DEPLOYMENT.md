@@ -92,12 +92,11 @@ SEO、sitemap、prerender 會自動跟，唔使另外改。
 
 ## 4. Analytics（可選，私隱優先）
 
-- 推薦 **Cloudflare Web Analytics**：免費、唔用 cookies、唔追蹤個人，
-  喺 Cloudflare Dashboard → **Analytics & Logs → Web Analytics** 開通，
-  將佢俾嘅 script 加去 `frontend/index.html`（或者 Pages 一鍵注入）。
-- ⚠️ **加任何 analytics 之前，必須先更新網站嘅隱私權政策頁**
-  （`frontend/src/pages/footer/PrivacyPolicy.tsx`），說明用咩工具、收集咩資料。
-  而家政策寫明「冇 analytics」，唔更新就加會同政策矛盾。
+- **Cloudflare Web Analytics 已於 2026-12-15 開通**：免費、唔用 cookies、
+  唔追蹤個人，只睇彙總流量；Privacy Policy 三語版已同步披露。
+- ⚠️ **加任何其他 analytics 之前，必須先更新網站嘅隱私權政策頁**
+  （`frontend/src/pages/footer/PrivacyPolicy.tsx` 同三語字典），
+  說明用咩工具、收集咩資料，唔好同現有政策矛盾。
 
 ## 5. AdSense 準備清單（日後想靠廣告賺錢先需要）
 
