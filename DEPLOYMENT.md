@@ -3,14 +3,14 @@
 呢個網站係純前端（React + Vite SPA），冇後端、冇資料庫，所有工具喺瀏覽器運行，
 所以部署好簡單：build 出靜態檔案，放上 Cloudflare Pages（免費）就得。
 
-## ⚠️ 上線前必須改嘅 placeholder
+## 正式 domain
 
-- **`VITE_SITE_URL`**：而家未定正式 domain，程式入面嘅 fallback 係
-  `https://antrata-tools.pages.dev`（見 `frontend/src/config/tools-meta.json`
-  嘅 `fallbackSiteUrl` 同 `frontend/.env.example`）。**正式上線前一定要設定
-  `VITE_SITE_URL` 做真 domain**，否則 canonical URL、`sitemap.xml`、
-  `robots.txt`、OpenGraph 連結全部會指向 placeholder。build 時如果冇設定，
-  prerender script 會印 warning 提你。
+- 網站已上線：**https://tools.antrata.com**（Cloudflare Pages，
+  project `tool-site-2026`，push 去 `main` 自動部署）。
+- **`VITE_SITE_URL`** 已喺 Pages 設定做 `https://tools.antrata.com`；
+  程式 fallback（`frontend/src/config/tools-meta.json` 嘅
+  `fallbackSiteUrl`）亦已係正式 domain，canonical URL、`sitemap.xml`、
+  `robots.txt`、OpenGraph 連結都指向正式網址。
 - **OG image**：`frontend/public/og-image.svg` 係 SVG。Facebook / X / WhatsApp
   等平台對 SVG OG image 支援唔一致，**建議之後匯出一張 1200×630 PNG**
   放 `frontend/public/og-image.png`，再改 `tools-meta.json` 嘅 `ogImage`
@@ -27,9 +27,7 @@
    - **Build output directory**：`frontend/dist`
    - **Root directory**：留空（repo 根目錄）
 3. **Environment variables**（Production 同 Preview 都加）：
-   - `VITE_SITE_URL` = 你嘅正式網址，例如 `https://tools.example.com`
-     （未有 domain 前可以先用 Pages 俾你嘅 `https://<project>.pages.dev`，
-     之後改返再 redeploy）
+   - `VITE_SITE_URL` = `https://tools.antrata.com`
 4. **Save and Deploy**。之後每次 push 去 `main` 會自動部署；開 PR 會自動有
    Preview URL。
 5. 部署完檢查：首頁、一個工具頁（例如 `/tools/merge-pdf`）、
@@ -41,7 +39,7 @@
 1. 先喺 Cloudflare 買 domain，或者將已有 domain 嘅 nameserver 轉去
    Cloudflare（DNS 託管喺 Cloudflare 最順，Pages 會自動加紀錄同 SSL）。
 2. Pages project → **Custom domains** → **Set up a domain**，輸入 domain
-   （例如 `tools.example.com` 或 apex `example.com`），跟指示確認。
+   （`tools.antrata.com` 已綁定），跟指示確認。
 3. 等 SSL 證書簽發（通常幾分鐘）。之後將 `VITE_SITE_URL` 改做
    `https://<你嘅 domain>`，重新部署一次，等 canonical / sitemap 更新。
 4. 建議同時加 `www` 子域名並 redirect 去主 domain（Pages Custom domains
@@ -94,12 +92,11 @@ SEO、sitemap、prerender 會自動跟，唔使另外改。
 
 ## 4. Analytics（可選，私隱優先）
 
-- 推薦 **Cloudflare Web Analytics**：免費、唔用 cookies、唔追蹤個人，
-  喺 Cloudflare Dashboard → **Analytics & Logs → Web Analytics** 開通，
-  將佢俾嘅 script 加去 `frontend/index.html`（或者 Pages 一鍵注入）。
-- ⚠️ **加任何 analytics 之前，必須先更新網站嘅隱私權政策頁**
-  （`frontend/src/pages/footer/PrivacyPolicy.tsx`），說明用咩工具、收集咩資料。
-  而家政策寫明「冇 analytics」，唔更新就加會同政策矛盾。
+- **Cloudflare Web Analytics 已於 2026-12-15 開通**：免費、唔用 cookies、
+  唔追蹤個人，只睇彙總流量；Privacy Policy 三語版已同步披露。
+- ⚠️ **加任何其他 analytics 之前，必須先更新網站嘅隱私權政策頁**
+  （`frontend/src/pages/footer/PrivacyPolicy.tsx` 同三語字典），
+  說明用咩工具、收集咩資料，唔好同現有政策矛盾。
 
 ## 5. AdSense 準備清單（日後想靠廣告賺錢先需要）
 
@@ -128,4 +125,4 @@ cat dist/sitemap.xml
 cat dist/robots.txt
 ```
 
-想用真 domain 試 build：`VITE_SITE_URL=https://tools.example.com npm run build`。
+想用真 domain 試 build：`VITE_SITE_URL=https://tools.antrata.com npm run build`。
